@@ -1,4 +1,6 @@
 (function () {
+  // Adresse de ce script : la vue « Rendu » (module chargé à la demande) est rangée à côté.
+  const SCRIPT_URL = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/simple-studio.js", document.baseURI).href;
   const StudioModels = window.LiteStudioModels;
   const { LANGUAGE_OPTIONS, LOCALES, LOCALE_CODES, TYPE_LABEL_TRANSLATIONS, SHORT_LABEL_KEYS, SHORT_LABEL_TRANSLATIONS, PRESET_TOKEN_TRANSLATIONS, UI_COPY, COLOR_NOUN_TRANSLATIONS, COLOR_MODIFIER_TRANSLATIONS } = window.LiteStudioLocales;
   // Taille du studio : 8 x 6 m par défaut ; un plateau peut avoir la sienne (champ « studio » du plateau,
@@ -41,6 +43,7 @@
   const STORAGE_KEY_LANGUAGE = "lite-studio-language";
   const STORAGE_KEY_CUSTOM_PRESETS = "lite-studio-custom-presets";
   const STORAGE_KEY_INSET_COLLAPSED = "lite-studio-inset-collapsed";
+  const STORAGE_KEY_RENDER = "lite-studio-render";
   const STORAGE_KEY_SCENE = "lite-studio-scene";
   const HISTORY_LIMIT = 100;
   // Historique de la scene : chaque etat stable (hors glisser en cours) est un
@@ -2328,6 +2331,14 @@
     libraryClose: document.getElementById("libraryClose"),
     libraryBackdrop: document.getElementById("libraryBackdrop"),
     measureToggle: document.getElementById("measureToggle"),
+    renderToggle: document.getElementById("renderToggle"),
+    renderToggleLabel: document.getElementById("renderToggleLabel"),
+    renderMonitor: document.getElementById("renderMonitor"),
+    renderView: document.getElementById("renderView"),
+    renderMessage: document.getElementById("renderMessage"),
+    renderEnlarge: document.getElementById("renderEnlarge"),
+    renderClose: document.getElementById("renderClose"),
+    renderExposureValue: document.getElementById("renderExposureValue"),
     undoButton: document.getElementById("undoButton"),
     redoButton: document.getElementById("redoButton"),
     toast: document.getElementById("stageToast"),
@@ -2403,10 +2414,30 @@
     isoPinchGesture: null,
     isoZoom: 1,
     insetPreference: loadInsetPreference(),
+    render: loadRenderPreference(),
     insetCollapsed: false,
     planRegion: null,
     nextId: 1
   };
+
+  // Vue « Rendu » : ouverte ou non, et ses réglages, retenus d'une visite à l'autre.
+  function loadRenderPreference() {
+    const defaults = { open: false, large: false, subject: "face", skin: true, framing: "portrait", exposure: 0 };
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY_RENDER) || "null");
+      return Object.assign(defaults, stored && typeof stored === "object" ? stored : {});
+    } catch (error) {
+      return defaults;
+    }
+  }
+
+  function saveRenderPreference() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_RENDER, JSON.stringify(state.render));
+    } catch (error) {
+      // Stockage indisponible : réglages pour cette visite seulement.
+    }
+  }
 
   // Choix explicite de l'utilisateur pour la vignette : true (repliee), false (depliee)
   // ou null (automatique : repliee seulement si elle masquerait le plan).
@@ -3422,6 +3453,7 @@
     });
 
     if (refs.studioBadge) refs.studioBadge.addEventListener("click", openStudioDialog);
+    bindRenderMonitor();
 
     if (refs.gearDialog) {
       refs.gearDialog.addEventListener("click", function (event) {
@@ -4489,8 +4521,237 @@
     refs.countBadge.textContent = `${state.items.length} ${itemWord} · ${getLocalizedColorLabel(floor)} / ${getLocalizedColorLabel(backdrop)}`;
   }
 
+  // ---------------------------------------------------------------------------
+  // Rendu sur le sujet (js/light-preview.js, chargé à la première ouverture)
+  // ---------------------------------------------------------------------------
+  let lightPreview = null;
+  let lightPreviewLoading = null;
+
+  const SUBJECT_FACE_HEIGHT = { "subject-adult": 1.62, "subject-couple": 1.62, "subject-child": 1.15 };
+  const CAMERA_HEIGHT = { "camera-standard": 1.6, "camera-high": 2.2, "camera-video": 1.5 };
+
+  // Le plan, décrit pour le rendu : sujet, appareil et chaque élément avec sa taille et sa puissance.
+  function buildRenderScene() {
+    const subjectItem = state.items.find(function (item) { return item.variantId.indexOf("subject-") === 0; })
+      || state.items.find(function (item) { return item.variantId === "obj-table-product" || item.variantId.indexOf("table-") === 0; });
+    if (!subjectItem) return null;
+    const cameraItem = state.items.find(function (item) { return item.variantId.indexOf("camera-") === 0; });
+    return {
+      studio: { width: STUDIO.width, depth: STUDIO.depth },
+      backdropColor: getBackdropColor(),
+      floorColor: getFloorColor(),
+      subject: {
+        x: subjectItem.x,
+        y: subjectItem.y,
+        faceZ: SUBJECT_FACE_HEIGHT[subjectItem.variantId] || 1.62,
+        kind: subjectItem.variantId === "subject-child" ? "child" : "adult"
+      },
+      camera: cameraItem ? { x: cameraItem.x, y: cameraItem.y, z: CAMERA_HEIGHT[cameraItem.variantId] || 1.6 } : null,
+      items: state.items.filter(function (item) {
+        return item !== subjectItem && item !== cameraItem && item.variantId.indexOf("subject-") !== 0 && item.variantId.indexOf("camera-") !== 0;
+      }).map(function (item) {
+        const variant = ITEM_VARIANTS[item.variantId] || {};
+        const kind = getVariantVisualKind(item.variantId, variant.family);
+        const emitter = isEmitterVisualKind(kind);
+        return {
+          id: item.id,
+          variantId: item.variantId,
+          kind: kind,
+          emitter: emitter,
+          x: item.x,
+          y: item.y,
+          rotation: item.rotation,
+          power: emitter ? (typeof item.power === "number" ? item.power : getDefaultPowerPercent(kind)) : null,
+          width: variant.width,
+          depth: variant.depth,
+          height: variant.height
+        };
+      })
+    };
+  }
+
+  function showRenderMessage(text) {
+    if (!refs.renderMessage) return;
+    refs.renderMessage.textContent = text || "";
+    refs.renderMessage.hidden = !text;
+  }
+
+  function webglAvailable() {
+    try {
+      const canvas = document.createElement("canvas");
+      return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function ensureLightPreview() {
+    if (lightPreview || lightPreviewLoading) return lightPreviewLoading;
+    if (!webglAvailable()) {
+      showRenderMessage(getUiCopy("renderNoWebgl"));
+      return null;
+    }
+    showRenderMessage(getUiCopy("renderLoading"));
+    lightPreviewLoading = import(new URL("light-preview.js", SCRIPT_URL).href).then(function (module) {
+      lightPreview = module.createLightPreview(refs.renderView, {
+        subject: state.render.subject,
+        skin: state.render.skin,
+        framing: state.render.framing,
+        exposure: state.render.exposure / 3
+      });
+      lightPreview.ready.then(function () { updateLightPreview(); });
+      updateLightPreview();
+      return lightPreview;
+    }).catch(function () {
+      lightPreviewLoading = null;
+      showRenderMessage(getUiCopy("renderError"));
+    });
+    return lightPreviewLoading;
+  }
+
+  function updateLightPreview() {
+    if (!state.render.open || !lightPreview) return;
+    const scene = buildRenderScene();
+    const canvas = refs.renderView ? refs.renderView.querySelector("canvas") : null;
+    if (!scene) {
+      showRenderMessage(getUiCopy("renderNoSubject"));
+      if (canvas) canvas.style.visibility = "hidden";
+      return;
+    }
+    if (canvas) canvas.style.visibility = "visible";
+    showRenderMessage("");
+    lightPreview.update(scene);
+  }
+
+  function formatExposure(thirds) {
+    if (!thirds) return "0 " + getUiCopy("renderEv");
+    const sign = thirds > 0 ? "+" : "−";
+    const whole = Math.floor(Math.abs(thirds) / 3);
+    const rest = Math.abs(thirds) % 3;
+    const fraction = rest === 1 ? "⅓" : rest === 2 ? "⅔" : "";
+    return sign + (whole ? String(whole) : "") + (whole && fraction ? " " : "") + (fraction || (whole ? "" : "0")) + " " + getUiCopy("renderEv");
+  }
+
+  function syncRenderMonitorUi() {
+    const render = state.render;
+    if (refs.renderToggle) {
+      refs.renderToggle.classList.toggle("active", render.open);
+      refs.renderToggle.setAttribute("aria-pressed", render.open ? "true" : "false");
+      refs.renderToggle.title = getUiCopy("renderToggleHint");
+    }
+    if (refs.renderToggleLabel) refs.renderToggleLabel.textContent = getUiCopy("renderToggle");
+    if (!refs.renderMonitor) return;
+    // Sur téléphone, le panneau est fixé en bas de l'écran : il doit sortir du plateau
+    // (dont les effets visuels empêcheraient la position fixe).
+    const host = window.matchMedia("(max-width: 700px)").matches ? document.body : refs.stageCanvasWrap;
+    if (host && refs.renderMonitor.parentNode !== host) host.appendChild(refs.renderMonitor);
+    refs.renderMonitor.hidden = !render.open;
+    document.body.classList.toggle("has-render-sheet", render.open && host === document.body);
+    refs.renderMonitor.classList.toggle("is-large", render.large);
+    if (refs.stageCanvasWrap) refs.stageCanvasWrap.classList.toggle("has-render-monitor", render.open);
+    const copy = {
+      renderTitle: getUiCopy("renderTitle"),
+      renderNote: getUiCopy(render.subject === "face" ? "renderNoteFace" : "renderNoteObjects"),
+      renderCredit: getUiCopy("renderCredit")
+    };
+    Object.keys(copy).forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = copy[id];
+    });
+    if (refs.renderEnlarge) {
+      const label = getUiCopy(render.large ? "renderShrink" : "renderEnlarge");
+      refs.renderEnlarge.setAttribute("aria-pressed", render.large ? "true" : "false");
+      refs.renderEnlarge.setAttribute("aria-label", label);
+      refs.renderEnlarge.title = label;
+    }
+    if (refs.renderClose) {
+      refs.renderClose.setAttribute("aria-label", getUiCopy("renderClose"));
+      refs.renderClose.title = getUiCopy("renderClose");
+    }
+    refs.renderMonitor.querySelectorAll("[data-render-subject]").forEach(function (button) {
+      const value = button.getAttribute("data-render-subject");
+      button.textContent = getUiCopy(value === "face" ? "renderFace" : "renderObjects");
+      button.setAttribute("aria-pressed", value === render.subject ? "true" : "false");
+    });
+    refs.renderMonitor.querySelectorAll("[data-render-skin]").forEach(function (button) {
+      const value = button.getAttribute("data-render-skin") === "1";
+      button.textContent = getUiCopy(value ? "renderSkin" : "renderPlaster");
+      button.setAttribute("aria-pressed", value === render.skin ? "true" : "false");
+      button.disabled = render.subject !== "face";
+    });
+    refs.renderMonitor.querySelectorAll("[data-render-framing]").forEach(function (button) {
+      const value = button.getAttribute("data-render-framing");
+      button.textContent = getUiCopy(value === "bust" ? "renderBust" : "renderPortrait");
+      button.setAttribute("aria-pressed", value === render.framing ? "true" : "false");
+      button.disabled = render.subject !== "face";
+    });
+    refs.renderMonitor.querySelectorAll("[data-render-exposure]").forEach(function (button) {
+      const up = button.getAttribute("data-render-exposure") === "1";
+      button.setAttribute("aria-label", getUiCopy(up ? "renderExposureUp" : "renderExposureDown"));
+      button.disabled = up ? render.exposure >= 6 : render.exposure <= -6;
+    });
+    if (refs.renderExposureValue) refs.renderExposureValue.textContent = formatExposure(render.exposure);
+    const group = document.getElementById("renderExposureGroup");
+    if (group) group.setAttribute("aria-label", getUiCopy("renderExposure"));
+  }
+
+  function setRenderOption(changes) {
+    const layoutChanged = "open" in changes || "large" in changes;
+    Object.assign(state.render, changes);
+    saveRenderPreference();
+    if (layoutChanged) renderAll();
+    syncRenderMonitorUi();
+    if (state.render.open) {
+      ensureLightPreview();
+      if (lightPreview) {
+        lightPreview.set({
+          subject: state.render.subject,
+          skin: state.render.skin,
+          framing: state.render.framing,
+          exposure: state.render.exposure / 3
+        });
+        updateLightPreview();
+      }
+    }
+  }
+
+  function bindRenderMonitor() {
+    if (refs.renderToggle) {
+      refs.renderToggle.addEventListener("click", function () {
+        setRenderOption({ open: !state.render.open });
+      });
+    }
+    if (refs.renderClose) refs.renderClose.addEventListener("click", function () {
+      setRenderOption({ open: false });
+      if (refs.renderToggle) refs.renderToggle.focus();
+    });
+    if (refs.renderEnlarge) refs.renderEnlarge.addEventListener("click", function () {
+      setRenderOption({ large: !state.render.large });
+      if (lightPreview) lightPreview.resize();
+    });
+    if (refs.renderMonitor) {
+      refs.renderMonitor.addEventListener("click", function (event) {
+        const subject = event.target.closest("[data-render-subject]");
+        const skin = event.target.closest("[data-render-skin]");
+        const framing = event.target.closest("[data-render-framing]");
+        const exposure = event.target.closest("[data-render-exposure]");
+        if (subject) setRenderOption({ subject: subject.getAttribute("data-render-subject") });
+        if (skin) setRenderOption({ skin: skin.getAttribute("data-render-skin") === "1" });
+        if (framing) setRenderOption({ framing: framing.getAttribute("data-render-framing") });
+        if (exposure) {
+          const step = exposure.getAttribute("data-render-exposure") === "1" ? 1 : -1;
+          setRenderOption({ exposure: clamp(state.render.exposure + step, -6, 6) });
+        }
+      });
+    }
+    if (window.ResizeObserver && refs.renderView) {
+      new ResizeObserver(function () { if (lightPreview) lightPreview.resize(); }).observe(refs.renderView);
+    }
+  }
+
   function renderAll() {
     syncCompactLibraryUi();
+    syncRenderMonitorUi();
     syncStageViewUi();
     resizeCanvas(refs.planCanvas);
     resizeCanvas(refs.isoCanvas);
@@ -4504,6 +4765,10 @@
     syncMenus();
     drawPlanView();
     drawIsoView();
+    if (state.render.open) {
+      ensureLightPreview();
+      updateLightPreview();
+    }
     syncEmptyState();
     maybeShowRotateHint();
     scheduleHistoryCommit();
@@ -6996,9 +7261,43 @@
   // Zone du canvas plan non couverte par la vignette secondaire (en pixels canvas).
   // Calculee a chaque rendu ; ignoree pour les exports qui ont leur propre taille.
   // Renvoie true si l'etat replie/deplie de la vignette a change.
+  // Fenêtre « Rendu » ouverte : le plan se place à côté (ou au-dessus sur mobile) pour rester manipulable.
+  function computePlanRegionAvoidingRender() {
+    const canvas = refs.planCanvas;
+    const monitor = refs.renderMonitor;
+    if (!canvas || !monitor || monitor.hidden || state.primaryView === "iso") return null;
+    const canvasRect = canvas.getBoundingClientRect();
+    const monitorRect = monitor.getBoundingClientRect();
+    if (!canvasRect.width || !canvasRect.height || !monitorRect.width) return null;
+    const ratio = canvas.width / canvasRect.width;
+    const gap = 12;
+    const W = canvasRect.width;
+    const H = canvasRect.height;
+    const left = monitorRect.left - canvasRect.left;
+    const right = monitorRect.right - canvasRect.left;
+    const top = monitorRect.top - canvasRect.top;
+    const candidates = [
+      { x: 0, y: 0, w: left - gap, h: H },
+      { x: right + gap, y: 0, w: W - right - gap, h: H },
+      { x: 0, y: 0, w: W, h: top - gap }
+    ].filter(function (region) { return region.w > 160 && region.h > 140; });
+    if (!candidates.length) return null;
+    function fitScale(region) {
+      return Math.min(region.w / STUDIO.width, region.h / STUDIO.depth);
+    }
+    const best = candidates.reduce(function (a, b) { return fitScale(b) > fitScale(a) ? b : a; });
+    return { canvasWidth: canvas.width, canvasHeight: canvas.height, x: best.x * ratio, y: best.y * ratio, w: best.w * ratio, h: best.h * ratio };
+  }
+
   function updatePlanRegion() {
     const wasCollapsed = state.insetCollapsed;
     state.planRegion = null;
+    if (state.render.open && state.primaryView !== "iso") {
+      // La vignette 3D cède sa place au rendu.
+      state.insetCollapsed = true;
+      state.planRegion = computePlanRegionAvoidingRender();
+      return wasCollapsed !== state.insetCollapsed;
+    }
     const region = computePlanRegionAvoidingInset();
 
     if (state.primaryView === "iso") {

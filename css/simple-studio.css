@@ -3113,3 +3113,203 @@ html[dir="rtl"] .selection-grid label {
   gap: 8px;
   margin-bottom: 14px;
 }
+
+
+/* ---------------------------------------------------------------------------
+   Rendu sur le sujet : le visage ou les objets éclairés par le plan, vus depuis l'appareil.
+   --------------------------------------------------------------------------- */
+.render-toggle svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 6px;
+  vertical-align: -3px;
+}
+
+.render-monitor {
+  position: absolute;
+  z-index: 5;
+  top: 14px;
+  right: 14px;
+  width: min(440px, 44%);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: rgba(14, 13, 12, 0.94);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(6px);
+}
+
+.render-monitor[hidden] {
+  display: none;
+}
+
+.render-monitor.is-large {
+  width: min(760px, 62%);
+}
+
+/* Le rendu prend la place de la vignette 3D. */
+.stage-canvas-wrap.has-render-monitor .stage-view.is-secondary,
+.stage-canvas-wrap.has-render-monitor .inset-toggle {
+  display: none;
+}
+
+.render-monitor-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.render-monitor-title {
+  flex: 1;
+  margin: 0;
+  font: 600 13px/1.2 var(--font-base);
+  color: var(--text);
+}
+
+.render-monitor-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.render-monitor-icon svg {
+  width: 16px;
+  height: 16px;
+}
+
+.render-monitor-icon:hover,
+.render-monitor-icon:focus-visible,
+.render-monitor-icon[aria-pressed="true"] {
+  border-color: rgba(242, 166, 90, 0.5);
+  outline: none;
+}
+
+.render-monitor-view {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b0b0b;
+}
+
+.render-monitor-message {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.render-monitor-message[hidden] {
+  display: none;
+}
+
+.render-monitor-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.render-seg,
+.render-exposure {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.render-seg button,
+.render-exposure button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: 600 12px/1 var(--font-base);
+  cursor: pointer;
+}
+
+.render-seg button[aria-pressed="true"] {
+  background: rgba(242, 166, 90, 0.18);
+  color: var(--text);
+}
+
+.render-seg button:focus-visible,
+.render-exposure button:focus-visible {
+  outline: 2px solid rgba(242, 166, 90, 0.6);
+  outline-offset: -2px;
+}
+
+.render-exposure span {
+  display: inline-flex;
+  align-items: center;
+  min-width: 52px;
+  justify-content: center;
+  color: var(--text);
+  font: 600 12px/1 var(--font-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.render-monitor-note {
+  margin: 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.render-monitor-note a {
+  color: inherit;
+}
+
+html[dir="rtl"] .render-monitor {
+  right: auto;
+  left: 14px;
+}
+
+@media (max-width: 700px) {
+  /* Sur téléphone : panneau fixé en bas de l'écran, le plan reste visible au-dessus. */
+  .render-monitor,
+  .render-monitor.is-large,
+  html[dir="rtl"] .render-monitor {
+    position: fixed;
+    z-index: 30;
+    top: auto;
+    left: 6px;
+    right: 6px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    padding: 8px;
+  }
+
+  .render-monitor-view {
+    aspect-ratio: auto;
+    height: 27vh;
+  }
+
+  /* Place sous la page pour faire défiler le plan au-dessus du panneau. */
+  body.has-render-sheet {
+    padding-bottom: calc(27vh + 150px);
+  }
+
+  .render-monitor-note {
+    display: none;
+  }
+
+  .render-monitor.is-large .render-monitor-view {
+    height: 58vh;
+  }
+}

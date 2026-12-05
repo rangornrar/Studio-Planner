@@ -58,7 +58,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css?v=4.1">
-  <link rel="stylesheet" href="css/simple-studio.css?v=4.1">
+  <link rel="stylesheet" href="css/simple-studio.css?v=4.2">
   <link rel="stylesheet" href="css/photo-lab.css?v=4.1">
 </head>
 
@@ -235,6 +235,7 @@
             <button class="hint-pill stage-tool library-toggle" id="libraryToggle" type="button" aria-expanded="true"
               aria-controls="libraryPanel">Bibliothèque</button>
             <button class="hint-pill stage-tool" id="measureToggle" type="button" aria-pressed="false">Mesure</button>
+            <button class="hint-pill stage-tool render-toggle" id="renderToggle" type="button" aria-pressed="false" aria-controls="renderMonitor"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 21c1.5-3.5 4-5 7-5s5.5 1.5 7 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M14.5 5.5a4 4 0 0 1 1.8 3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="renderToggleLabel">Rendu</span></button>
             <button class="stage-share" id="shareButton" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="shareButtonLabel">Partager</span></button>
           </div>
         </div>
@@ -251,6 +252,36 @@
             <span class="inset-toggle-icon" aria-hidden="true"></span>
             <span class="inset-toggle-label" id="insetToggleLabel">Aperçu iso</span>
           </button>
+          <section class="render-monitor" id="renderMonitor" aria-labelledby="renderTitle" hidden>
+            <header class="render-monitor-head">
+              <h2 class="render-monitor-title" id="renderTitle">Rendu sur le sujet</h2>
+              <button class="render-monitor-icon" id="renderEnlarge" type="button" aria-pressed="false" aria-label="Agrandir" title="Agrandir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 15v5h-5M15 4h5v5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="render-monitor-icon" id="renderClose" type="button" aria-label="Fermer le rendu" title="Fermer le rendu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+            </header>
+            <div class="render-monitor-view" id="renderView">
+              <p class="render-monitor-message" id="renderMessage">Chargement du rendu…</p>
+            </div>
+            <div class="render-monitor-controls">
+              <div class="render-seg" role="group" id="renderSubjectGroup">
+                <button type="button" data-render-subject="face" aria-pressed="true">Visage</button>
+                <button type="button" data-render-subject="objects" aria-pressed="false">Objets</button>
+              </div>
+              <div class="render-seg" role="group" id="renderSkinGroup">
+                <button type="button" data-render-skin="1" aria-pressed="true">Peau</button>
+                <button type="button" data-render-skin="0" aria-pressed="false">Plâtre</button>
+              </div>
+              <div class="render-seg" role="group" id="renderFramingGroup">
+                <button type="button" data-render-framing="portrait" aria-pressed="true">Portrait</button>
+                <button type="button" data-render-framing="bust" aria-pressed="false">Buste</button>
+              </div>
+              <div class="render-exposure" role="group" id="renderExposureGroup">
+                <button type="button" data-render-exposure="-1" aria-label="Exposition −⅓ IL">−</button>
+                <span id="renderExposureValue">0 IL</span>
+                <button type="button" data-render-exposure="1" aria-label="Exposition +⅓ IL">+</button>
+              </div>
+            </div>
+            <p class="render-monitor-note"><span id="renderNote">Vu depuis l'appareil · exposition mesurée sur le visage</span> · <a href="assets/render/LICENCE.txt" target="_blank" rel="noopener" id="renderCredit">Tête 3D : Lee Perry-Smith, CC BY 3.0</a></p>
+          </section>
           <div class="stage-empty" id="stageEmpty" hidden>
             <p class="stage-empty-title" data-empty-title>Votre plateau est vide</p>
             <p class="stage-empty-text" data-empty-text>Ajoutez un sujet, un appareil et une lumière depuis la bibliothèque, ou partez d'un preset déjà installé.</p>
@@ -358,9 +389,9 @@
     </section>
   </div>
 
-  <script src="js/studio-locales.js?v=4.1" defer></script>
-  <script src="js/studio-models.js?v=3.1" defer></script>
-  <script src="js/simple-studio.js?v=4.1" defer></script>
+  <script src="js/studio-locales.js?v=4.2" defer></script>
+  <script src="js/studio-models.js?v=3.2" defer></script>
+  <script src="js/simple-studio.js?v=4.2" defer></script>
   <script type="module" src="js/photo-lab-ui.mjs?v=3.3"></script>
   <dialog class="gear-dialog" id="gearDialog" aria-labelledby="gearDialogTitle">
     <div class="gear-dialog-head">

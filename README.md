@@ -81,6 +81,17 @@ Le Labo photo utilise des modules JavaScript, que les navigateurs refusent de ch
 - `schema-eclairage-portrait.html`, `plan-studio-boudoir.html`, `lighting-diagram-interview.html` : pages ciblees SEO reliees a l'application.
 - `docs/screenshots/` : captures d'ecran utilisees dans le README et les apercus.
 
+## Rendu sur le sujet
+
+Le bouton « Rendu » du plateau montre le visage (ou une nature morte) éclairé par les lumières du plan,
+vu depuis l'appareil : position, hauteur, orientation, puissance, taille des sources, snoots et grilles,
+gélatines, réflecteurs, drapeaux et cadres de diffusion. L'exposition est mesurée sur le sujet comme
+avec un posemètre, avec une correction de ±2 IL.
+
+Le code est dans `src/light-preview/` (three.js) ; `npm run build:render` produit `js/light-preview.js`
+et `assets/render/`, chargés seulement à l'ouverture du rendu. Tête 3D : « Infinite, 3D Head Scan » de
+Lee Perry-Smith, CC BY 3.0 (crédit affiché dans la vue et dans `assets/render/LICENCE.txt`).
+
 ## Mise en ligne
 
 Le dépôt contient le code et les outils ; seul le dossier `a-mettre-en-ligne/` part sur l'hébergement.
