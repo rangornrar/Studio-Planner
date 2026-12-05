@@ -1340,13 +1340,24 @@
     return out;
   }
 
-  function shadeColor(mat, normal, view, dim, z) {
+  function shadeColor(mat, normal, view, dim, z, point) {
     const rgb = hexToRgb(mat.color);
     const light = view.light;
     const diffuse = Math.max(0, dot(normal, light));
     // Ambiance hemispherique : le haut des volumes recoit le ciel du studio,
     // le dessous reste dans la penombre. Donne du relief meme cote ombre.
     const hemi = 0.84 + 0.16 * normal[2];
+    if (view.lightField && point) {
+      // Aperçu de l'éclairage : pièce dans la pénombre, chaque face reçoit la lumière des sources du plan.
+      const received = view.lightField(point, normal);
+      const base = view.roomLight * hemi;
+      const glow = mat.emissive ? 1.1 * mat.emissive : 0;
+      const channel = function (c, i) {
+        const k = (base + received[i]) * (1 - (mat.emissive || 0)) + glow;
+        return Math.min(255, Math.round(c * k));
+      };
+      return { r: channel(rgb[0], 0), g: channel(rgb[1], 1), b: channel(rgb[2], 2) };
+    }
     let k = view.ambient * hemi + view.diffuse * diffuse;
     let spec = 0;
     if (mat.spec) {
@@ -1505,7 +1516,8 @@
 
   function render(ctx, instances, view) {
     const faces = worldFaces(instances);
-    drawShadows(ctx, faces, view);
+    // Avec l'aperçu de l'éclairage, les ombres viennent des sources du plan, pas d'un soleil fixe.
+    if (!view.lightField) drawShadows(ctx, faces, view);
     const V = view.viewDir;
     const visible = [];
     faces.forEach(function (f) {
@@ -1549,12 +1561,12 @@
     visible.forEach(function (entry, index) {
       const f = entry.face;
       const pts = projected[index];
-      const col = shadeColor(f.mat, entry.normal, view, f.dim, f.center[2]);
+      const col = shadeColor(f.mat, entry.normal, view, f.dim, f.center[2], f.center);
       const alpha = f.mat.alpha;
       let style = `rgba(${col.r},${col.g},${col.b},${alpha})`;
       let smooth = false;
       if (f.vnormals && alpha >= 1 && !entry.flip) {
-        const colors = f.vnormals.map(function (vn, i) { return shadeColor(f.mat, vn, view, f.dim, f.points[i][2]); });
+        const colors = f.vnormals.map(function (vn, i) { return shadeColor(f.mat, vn, view, f.dim, f.points[i][2], f.points[i]); });
         const grad = smoothFill(ctx, pts, colors);
         if (grad) style = grad;
         smooth = true;

@@ -44,6 +44,7 @@
   const STORAGE_KEY_CUSTOM_PRESETS = "lite-studio-custom-presets";
   const STORAGE_KEY_INSET_COLLAPSED = "lite-studio-inset-collapsed";
   const STORAGE_KEY_RENDER = "lite-studio-render";
+  const STORAGE_KEY_LIGHT_VIEW = "lite-studio-light-view";
   const STORAGE_KEY_SCENE = "lite-studio-scene";
   const HISTORY_LIMIT = 100;
   // Historique de la scene : chaque etat stable (hors glisser en cours) est un
@@ -2332,6 +2333,8 @@
     libraryBackdrop: document.getElementById("libraryBackdrop"),
     measureToggle: document.getElementById("measureToggle"),
     renderToggle: document.getElementById("renderToggle"),
+    lightViewToggle: document.getElementById("lightViewToggle"),
+    lightViewToggleLabel: document.getElementById("lightViewToggleLabel"),
     renderToggleLabel: document.getElementById("renderToggleLabel"),
     renderMonitor: document.getElementById("renderMonitor"),
     renderView: document.getElementById("renderView"),
@@ -2415,6 +2418,9 @@
     isoZoom: 1,
     insetPreference: loadInsetPreference(),
     render: loadRenderPreference(),
+    lightView: (function () {
+      try { return window.localStorage.getItem(STORAGE_KEY_LIGHT_VIEW) === "1"; } catch (error) { return false; }
+    })(),
     insetCollapsed: false,
     planRegion: null,
     nextId: 1
@@ -3454,6 +3460,7 @@
 
     if (refs.studioBadge) refs.studioBadge.addEventListener("click", openStudioDialog);
     bindRenderMonitor();
+    if (refs.lightViewToggle) refs.lightViewToggle.addEventListener("click", toggleLightView);
 
     if (refs.gearDialog) {
       refs.gearDialog.addEventListener("click", function (event) {
@@ -4521,6 +4528,155 @@
     refs.countBadge.textContent = `${state.items.length} ${itemWord} · ${getLocalizedColorLabel(floor)} / ${getLocalizedColorLabel(backdrop)}`;
   }
 
+
+  // ---------------------------------------------------------------------------
+  // Aperçu de l'éclairage sur le plan et la vue 3D : pièce dans la pénombre, lumière des sources
+  // (même modèle que le rendu sur le sujet, js/light-field.js)
+  // ---------------------------------------------------------------------------
+  const ROOM_LIGHT = 0.2;
+  let lightFieldCache = null;
+
+  function getLightField() {
+    if (!state.lightView || !window.LiteLightField) return null;
+    const scene = buildRenderScene(true);
+    const key = JSON.stringify(scene);
+    if (lightFieldCache && lightFieldCache.key === key) return lightFieldCache;
+    const field = window.LiteLightField.createField(scene);
+    // Éclairement → luminosité affichée : le sujet (ou la source la plus forte) donne un ton clair, sans brûler.
+    const gain = 1.5 / field.reference;
+    const tone = function (e) { return 1.15 * (1 - Math.exp(-e * gain)); };
+    lightFieldCache = {
+      key: key,
+      field: field,
+      tone: tone,
+      shade: function (point, normal) {
+        const e = field.at(point[0], point[1], Math.max(0.01, point[2]), normal);
+        return [tone(e[0]), tone(e[1]), tone(e[2])];
+      }
+    };
+    return lightFieldCache;
+  }
+
+  // Carte de lumière d'une surface plane : sol (vu de dessus) ou fond (mur du fond).
+  function buildLightMap(lit, surface) {
+    // Pendant un déplacement, carte deux fois moins fine pour rester fluide ; nette au relâchement.
+    const coarse = Boolean(state.interaction);
+    const cacheKey = surface + (coarse ? ":coarse" : "");
+    lit.maps = lit.maps || {};
+    if (lit.maps[cacheKey]) return lit.maps[cacheKey];
+    const extentX = STUDIO.width;
+    const extentY = surface === "wall" ? STUDIO.backdropHeight : STUDIO.depth;
+    const cell = Math.max(0.06, Math.max(extentX, extentY) / 160) * (coarse ? 2 : 1);
+    const cols = Math.max(2, Math.round(extentX / cell));
+    const rows = Math.max(2, Math.round(extentY / cell));
+    const canvas = document.createElement("canvas");
+    canvas.width = cols;
+    canvas.height = rows;
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(cols, rows);
+    const up = [0, 0, 1];
+    const front = [0, 1, 0];
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const x = (col + 0.5) * extentX / cols;
+        let e;
+        if (surface === "wall") {
+          e = lit.field.at(x, 0.02, extentY - (row + 0.5) * extentY / rows, front);
+        } else {
+          const y = (row + 0.5) * extentY / rows;
+          // Sur le plan, la bande du fond montre l'éclairage du fond lui-même.
+          e = y < STUDIO.backdropDepth && surface === "plan"
+            ? lit.field.at(x, 0.02, 1.2, front)
+            : lit.field.at(x, y, 0.02, up);
+        }
+        const index = (row * cols + col) * 4;
+        image.data[index] = Math.min(255, Math.round(255 * lit.tone(e[0])));
+        image.data[index + 1] = Math.min(255, Math.round(255 * lit.tone(e[1])));
+        image.data[index + 2] = Math.min(255, Math.round(255 * lit.tone(e[2])));
+        image.data[index + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+    lit.maps[cacheKey] = canvas;
+    return canvas;
+  }
+
+  // Sol et fond du plan : on assombrit la pièce, puis on ajoute la lumière reçue.
+  function drawPlanLightMap(ctx, metrics, lit) {
+    const left = metrics.left;
+    const top = metrics.top;
+    const width = STUDIO.width * metrics.scale;
+    const height = STUDIO.depth * metrics.scale;
+    ctx.save();
+    roundRect(ctx, left, top, width, height, PLAN_CORNER_RADIUS * metrics.unit);
+    ctx.clip();
+    ctx.fillStyle = "rgba(6, 7, 9, 0.82)";
+    ctx.fillRect(left, top, width, height);
+    ctx.globalCompositeOperation = "screen";
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(buildLightMap(lit, "plan"), left, top, width, height);
+    ctx.restore();
+  }
+
+  function drawIsoLightMaps(ctx, metrics, lit) {
+    const W = STUDIO.width;
+    const D = STUDIO.depth;
+    const H = STUDIO.backdropHeight;
+    const sx = metrics.scaleX;
+    const sy = metrics.scaleY;
+    const sz = metrics.scaleZ;
+    function polygon(points) {
+      ctx.beginPath();
+      points.forEach(function (p, i) {
+        const q = isoProject(p[0], p[1], p[2], metrics);
+        if (i === 0) ctx.moveTo(q.x, q.y);
+        else ctx.lineTo(q.x, q.y);
+      });
+      ctx.closePath();
+    }
+    // Sol
+    const floorMap = buildLightMap(lit, "floor");
+    ctx.save();
+    polygon([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]]);
+    ctx.clip();
+    ctx.fillStyle = "rgba(6, 7, 9, 0.82)";
+    ctx.fill();
+    ctx.globalCompositeOperation = "screen";
+    const cx = W / floorMap.width;
+    const cy = D / floorMap.height;
+    ctx.transform(sx * cx, sy * cx, -sx * cy, sy * cy, metrics.originX - sx * (W - D) / 2, metrics.originY - sy * (W + D) / 2);
+    ctx.drawImage(floorMap, 0, 0);
+    ctx.restore();
+    // Fond
+    const wallMap = buildLightMap(lit, "wall");
+    ctx.save();
+    polygon([[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]);
+    ctx.clip();
+    ctx.fillStyle = "rgba(6, 7, 9, 0.82)";
+    ctx.fill();
+    ctx.globalCompositeOperation = "screen";
+    const wx = W / wallMap.width;
+    const wz = H / wallMap.height;
+    ctx.transform(sx * wx, sy * wx, 0, sz * wz, metrics.originX + (D / 2 - W / 2) * sx, metrics.originY - (W / 2 + D / 2) * sy - H * sz);
+    ctx.drawImage(wallMap, 0, 0);
+    ctx.restore();
+  }
+
+  function syncLightViewToggle() {
+    if (!refs.lightViewToggle) return;
+    refs.lightViewToggle.classList.toggle("active", state.lightView);
+    refs.lightViewToggle.setAttribute("aria-pressed", state.lightView ? "true" : "false");
+    refs.lightViewToggle.title = getUiCopy("lightViewHint");
+    if (refs.lightViewToggleLabel) refs.lightViewToggleLabel.textContent = getUiCopy("lightView");
+  }
+
+  function toggleLightView() {
+    state.lightView = !state.lightView;
+    try { window.localStorage.setItem(STORAGE_KEY_LIGHT_VIEW, state.lightView ? "1" : "0"); } catch (error) { /* visite seulement */ }
+    renderAll();
+  }
+
   // ---------------------------------------------------------------------------
   // Rendu sur le sujet (js/light-preview.js, chargé à la première ouverture)
   // ---------------------------------------------------------------------------
@@ -4531,21 +4687,21 @@
   const CAMERA_HEIGHT = { "camera-standard": 1.6, "camera-high": 2.2, "camera-video": 1.5 };
 
   // Le plan, décrit pour le rendu : sujet, appareil et chaque élément avec sa taille et sa puissance.
-  function buildRenderScene() {
+  function buildRenderScene(allowNoSubject) {
     const subjectItem = state.items.find(function (item) { return item.variantId.indexOf("subject-") === 0; })
       || state.items.find(function (item) { return item.variantId === "obj-table-product" || item.variantId.indexOf("table-") === 0; });
-    if (!subjectItem) return null;
+    if (!subjectItem && !allowNoSubject) return null;
     const cameraItem = state.items.find(function (item) { return item.variantId.indexOf("camera-") === 0; });
     return {
       studio: { width: STUDIO.width, depth: STUDIO.depth },
       backdropColor: getBackdropColor(),
       floorColor: getFloorColor(),
-      subject: {
+      subject: subjectItem ? {
         x: subjectItem.x,
         y: subjectItem.y,
-        faceZ: SUBJECT_FACE_HEIGHT[subjectItem.variantId] || 1.62,
+        faceZ: SUBJECT_FACE_HEIGHT[subjectItem.variantId] || (subjectItem.variantId.indexOf("subject-") === 0 ? 1.62 : 1.0),
         kind: subjectItem.variantId === "subject-child" ? "child" : "adult"
-      },
+      } : null,
       camera: cameraItem ? { x: cameraItem.x, y: cameraItem.y, z: CAMERA_HEIGHT[cameraItem.variantId] || 1.6 } : null,
       items: state.items.filter(function (item) {
         return item !== subjectItem && item !== cameraItem && item.variantId.indexOf("subject-") !== 0 && item.variantId.indexOf("camera-") !== 0;
@@ -4752,6 +4908,7 @@
   function renderAll() {
     syncCompactLibraryUi();
     syncRenderMonitorUi();
+    syncLightViewToggle();
     syncStageViewUi();
     resizeCanvas(refs.planCanvas);
     resizeCanvas(refs.isoCanvas);
@@ -6221,9 +6378,12 @@
 
     drawPlanBackdrop(ctx, metrics, backdrop.color);
     drawPlanGrid(ctx, metrics);
+    // Aperçu de l'éclairage (à l'écran seulement, pas dans les exports).
+    const lit = targetCtx ? null : getLightField();
+    if (lit) drawPlanLightMap(ctx, metrics, lit);
     if (!compact) drawPlanMeasures(ctx, metrics);
 
-    drawPlanItems(ctx, metrics);
+    drawPlanItems(ctx, metrics, lit);
 
     if (compact) {
       planLabelQueue = [];
@@ -6376,14 +6536,20 @@
 
 
   // Elements du plan : faisceaux lumineux au sol, puis modeles 3D vus de dessus.
-  function drawPlanItems(ctx, metrics) {
-    state.items.forEach(function (item) {
-      const beam = getPlanBeamConfig(item);
-      if (beam) drawPlanBeam(ctx, item, metrics, beam.lengthMeters, beam.widthMeters, beam.color);
-    });
+  function drawPlanItems(ctx, metrics, lit) {
+    if (!lit) {
+      state.items.forEach(function (item) {
+        const beam = getPlanBeamConfig(item);
+        if (beam) drawPlanBeam(ctx, item, metrics, beam.lengthMeters, beam.widthMeters, beam.color);
+      });
+    }
     const view = StudioModels.planView(function (p) {
       return [metrics.left + p[0] * metrics.scale, metrics.top + p[1] * metrics.scale];
     }, Math.max(0.6, (metrics.px || 1) * 0.8));
+    if (lit) {
+      view.lightField = lit.shade;
+      view.roomLight = ROOM_LIGHT;
+    }
     StudioModels.render(ctx, getItemModelInstances(state.items), view);
   }
 
@@ -6920,14 +7086,23 @@
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     drawIsoStudio(ctx, metrics, floor.color, backdrop.color);
-    state.items.forEach(function (item) {
-      drawIsoLightSpread(ctx, item, metrics);
-    });
+    const lit = targetCtx ? null : getLightField();
+    if (lit) {
+      drawIsoLightMaps(ctx, metrics, lit);
+    } else {
+      state.items.forEach(function (item) {
+        drawIsoLightSpread(ctx, item, metrics);
+      });
+    }
 
     const view = StudioModels.isoView(function (p) {
       const q = isoProject(p[0], p[1], p[2], metrics);
       return [q.x, q.y];
     }, Math.max(0.6, getCanvasPixelRatio(refs.isoCanvas, canvasWidth, canvasHeight) * 0.8));
+    if (lit) {
+      view.lightField = lit.shade;
+      view.roomLight = ROOM_LIGHT;
+    }
     StudioModels.render(ctx, getItemModelInstances(state.items), view);
   }
 
