@@ -8009,7 +8009,11 @@
             title: getLocalizedVariantTitle(variantId, variant),
             size: copy.size,
             heightLabel: copy.height,
-            description: variant.description
+            description: variant.description,
+            // Pour le modèle de lumière de l'appli (même calcul que js/light-field.js).
+            kind: getVariantVisualKind(variantId, variant.family) || "",
+            emitter: isEmitterVisualKind(getVariantVisualKind(variantId, variant.family)),
+            defaultPower: getDefaultPowerPercent(getVariantVisualKind(variantId, variant.family))
           };
         });
         return {

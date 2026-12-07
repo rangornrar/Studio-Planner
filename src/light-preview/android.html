@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>LITE Studio — rendu</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0b0b; overflow: hidden; }
+    #view { position: fixed; inset: 0; }
+  </style>
+  <!-- Page hôte du rendu sur le sujet dans l'appli Android (même code que le site). -->
+  <script src="js/light-field.js"></script>
+</head>
+<body>
+  <div id="view"></div>
+  <script type="module">
+    import { createLightPreview } from "./js/light-preview.js";
+    let preview = null;
+    let pending = null;
+    let settings = { subject: "face", skin: true, framing: "portrait", exposure: 0 };
+    function notify(message) {
+      try { if (window.AndroidRender) window.AndroidRender.onMessage(message); } catch (error) { /* rien */ }
+    }
+    try {
+      preview = createLightPreview(document.getElementById("view"), Object.assign({}, settings, { onRender: function () { notify("rendered"); } }));
+      preview.ready.then(function () { notify("ready"); });
+    } catch (error) {
+      notify("error:" + error.message);
+    }
+    // Appelé par l'appli : scène (même description que buildRenderScene sur le site) et réglages.
+    window.LiteRender = {
+      update: function (json) {
+        pending = typeof json === "string" ? JSON.parse(json) : json;
+        if (preview) preview.update(pending);
+      },
+      set: function (json) {
+        settings = Object.assign(settings, typeof json === "string" ? JSON.parse(json) : json);
+        if (preview) preview.set(settings);
+      }
+    };
+    notify("loaded");
+  </script>
+</body>
+</html>
