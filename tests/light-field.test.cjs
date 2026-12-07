@@ -38,3 +38,14 @@ test("une gélatine colore la lumière", () => {
   const e = LightField.createField({ subject, items: [gel] }).at(4, 3.1, 1.6, null);
   assert.ok(e[2] > e[0] * 1.5);
 });
+
+test("chaque source a la forme de sa surface lumineuse (reflets, sources étendues du rendu)", () => {
+  const strip = { id: 5, variantId: "strip-30x120", kind: "striplight", emitter: true, x: 3, y: 3, rotation: 0, power: 100, width: 0.68, depth: 0.79, height: 2.12 };
+  const lights = LightField.computeLights({ subject, items: [key, strip] }).lights;
+  const octa = lights.find((l) => l.variantId === "softbox-octa90");
+  const bar = lights.find((l) => l.variantId === "strip-30x120");
+  assert.equal(octa.shape[2], true, "octa ronde");
+  assert.equal(bar.shape[0], 0.3);
+  assert.equal(bar.shape[1], 1.2);
+  assert.equal(bar.shape[2], false);
+});

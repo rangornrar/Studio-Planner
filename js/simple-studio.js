@@ -45,6 +45,7 @@
   const STORAGE_KEY_INSET_COLLAPSED = "lite-studio-inset-collapsed";
   const STORAGE_KEY_RENDER = "lite-studio-render";
   const STORAGE_KEY_LIGHT_VIEW = "lite-studio-light-view";
+  const STORAGE_KEY_LIGHT_CONTOURS = "lite-studio-light-contours";
   const STORAGE_KEY_SCENE = "lite-studio-scene";
   const HISTORY_LIMIT = 100;
   // Historique de la scene : chaque etat stable (hors glisser en cours) est un
@@ -2453,6 +2454,8 @@
     renderToggle: document.getElementById("renderToggle"),
     lightViewToggle: document.getElementById("lightViewToggle"),
     lightViewToggleLabel: document.getElementById("lightViewToggleLabel"),
+    lightContoursToggle: document.getElementById("lightContoursToggle"),
+    lightContoursLabel: document.getElementById("lightContoursLabel"),
     renderToggleLabel: document.getElementById("renderToggleLabel"),
     renderMonitor: document.getElementById("renderMonitor"),
     renderView: document.getElementById("renderView"),
@@ -2505,6 +2508,13 @@
 
   const planCtx = refs.planCanvas.getContext("2d");
   const isoCtx = refs.isoCanvas.getContext("2d");
+  // Défini avant la lecture de l'adresse (getLaunchOptions s'en sert dès le démarrage).
+  const PRESET_ALIASES = {
+    "erotique-projector-shadow": "boudoir-projector-shadow",
+    "erotique-neon-tubes": "boudoir-neon-tubes",
+    "erotique-sofa-contrast": "boudoir-sofa-contrast"
+  };
+
   const launchOptions = getLaunchOptions();
 
   const state = {
@@ -2538,6 +2548,9 @@
     render: loadRenderPreference(),
     lightView: (function () {
       try { return window.localStorage.getItem(STORAGE_KEY_LIGHT_VIEW) === "1"; } catch (error) { return false; }
+    })(),
+    lightContours: (function () {
+      try { return window.localStorage.getItem(STORAGE_KEY_LIGHT_CONTOURS) === "1"; } catch (error) { return false; }
     })(),
     insetCollapsed: false,
     planRegion: null,
@@ -2600,12 +2613,6 @@
     const browserLanguage = String(navigator.language || "fr").slice(0, 2).toLowerCase();
     return LANGUAGE_OPTIONS.some(function (option) { return option.id === browserLanguage; }) ? browserLanguage : "fr";
   }
-
-  const PRESET_ALIASES = {
-    "erotique-projector-shadow": "boudoir-projector-shadow",
-    "erotique-neon-tubes": "boudoir-neon-tubes",
-    "erotique-sofa-contrast": "boudoir-sofa-contrast"
-  };
 
   function getLaunchOptions() {
     try {
@@ -3587,6 +3594,7 @@
     if (refs.studioBadge) refs.studioBadge.addEventListener("click", openStudioDialog);
     bindRenderMonitor();
     if (refs.lightViewToggle) refs.lightViewToggle.addEventListener("click", toggleLightView);
+    if (refs.lightContoursToggle) refs.lightContoursToggle.addEventListener("click", toggleLightContours);
 
     if (refs.gearDialog) {
       refs.gearDialog.addEventListener("click", function (event) {
@@ -4669,18 +4677,70 @@
     if (lightFieldCache && lightFieldCache.key === key) return lightFieldCache;
     const field = window.LiteLightField.createField(scene);
     // Éclairement → luminosité affichée : le sujet (ou la source la plus forte) donne un ton clair, sans brûler.
+    // La courbe porte sur la luminance, puis la couleur est rendue à sa teinte : deux gélatines qui se croisent
+    // donnent la couleur du mélange au lieu d'un blanc saturé.
     const gain = 1.5 / field.reference;
-    const tone = function (e) { return 1.15 * (1 - Math.exp(-e * gain)); };
+    const toneRgb = function (e) {
+      const luminance = 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2];
+      if (luminance <= 1e-9) return [0, 0, 0];
+      const scale = 1.15 * (1 - Math.exp(-luminance * gain)) / luminance;
+      const rgb = [e[0] * scale, e[1] * scale, e[2] * scale];
+      const peak = Math.max(rgb[0], rgb[1], rgb[2]);
+      if (peak > 1) {
+        // Trop fort pour l'écran : on garde la teinte en éclaircissant vers le blanc.
+        const white = Math.min(1, (peak - 1) * 0.6);
+        for (let k = 0; k < 3; k += 1) rgb[k] = rgb[k] / peak * (1 - white) + white;
+      }
+      return rgb;
+    };
     lightFieldCache = {
       key: key,
+      scene: scene,
       field: field,
-      tone: tone,
+      toneRgb: toneRgb,
       shade: function (point, normal) {
-        const e = field.at(point[0], point[1], Math.max(0.01, point[2]), normal);
-        return [tone(e[0]), tone(e[1]), tone(e[2])];
+        return toneRgb(field.at(point[0], point[1], Math.max(0.01, point[2]), normal));
       }
     };
     return lightFieldCache;
+  }
+
+  // Lissage d'une grille (flou en boîte séparable, deux passes ≈ gaussien) : efface les marches des ombres.
+  function smoothGrid(values, cols, rows, channels) {
+    const temp = new Float32Array(values.length);
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          for (let c = 0; c < channels; c += 1) {
+            let sum = 0;
+            let count = 0;
+            for (let k = -1; k <= 1; k += 1) {
+              const cc = col + k;
+              if (cc < 0 || cc >= cols) continue;
+              sum += values[(row * cols + cc) * channels + c];
+              count += 1;
+            }
+            temp[(row * cols + col) * channels + c] = sum / count;
+          }
+        }
+      }
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          for (let c = 0; c < channels; c += 1) {
+            let sum = 0;
+            let count = 0;
+            for (let k = -1; k <= 1; k += 1) {
+              const rr = row + k;
+              if (rr < 0 || rr >= rows) continue;
+              sum += temp[(rr * cols + col) * channels + c];
+              count += 1;
+            }
+            values[(row * cols + col) * channels + c] = sum / count;
+          }
+        }
+      }
+    }
+    return values;
   }
 
   // Carte de lumière d'une surface plane : sol (vu de dessus) ou fond (mur du fond).
@@ -4692,14 +4752,10 @@
     if (lit.maps[cacheKey]) return lit.maps[cacheKey];
     const extentX = STUDIO.width;
     const extentY = surface === "wall" ? STUDIO.backdropHeight : STUDIO.depth;
-    const cell = Math.max(0.06, Math.max(extentX, extentY) / 160) * (coarse ? 2 : 1);
+    const cell = Math.max(0.05, Math.max(extentX, extentY) / 180) * (coarse ? 2 : 1);
     const cols = Math.max(2, Math.round(extentX / cell));
     const rows = Math.max(2, Math.round(extentY / cell));
-    const canvas = document.createElement("canvas");
-    canvas.width = cols;
-    canvas.height = rows;
-    const ctx = canvas.getContext("2d");
-    const image = ctx.createImageData(cols, rows);
+    const values = new Float32Array(cols * rows * 3);
     const up = [0, 0, 1];
     const front = [0, 1, 0];
     for (let row = 0; row < rows; row += 1) {
@@ -4715,16 +4771,283 @@
             ? lit.field.at(x, 0.02, 1.2, front)
             : lit.field.at(x, y, 0.02, up);
         }
-        const index = (row * cols + col) * 4;
-        image.data[index] = Math.min(255, Math.round(255 * lit.tone(e[0])));
-        image.data[index + 1] = Math.min(255, Math.round(255 * lit.tone(e[1])));
-        image.data[index + 2] = Math.min(255, Math.round(255 * lit.tone(e[2])));
-        image.data[index + 3] = 255;
+        const index = (row * cols + col) * 3;
+        values[index] = e[0];
+        values[index + 1] = e[1];
+        values[index + 2] = e[2];
       }
+    }
+    smoothGrid(values, cols, rows, 3);
+    const canvas = document.createElement("canvas");
+    canvas.width = cols;
+    canvas.height = rows;
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(cols, rows);
+    for (let i = 0; i < cols * rows; i += 1) {
+      const rgb = lit.toneRgb([values[i * 3], values[i * 3 + 1], values[i * 3 + 2]]);
+      image.data[i * 4] = Math.round(255 * Math.min(1, rgb[0]));
+      image.data[i * 4 + 1] = Math.round(255 * Math.min(1, rgb[1]));
+      image.data[i * 4 + 2] = Math.round(255 * Math.min(1, rgb[2]));
+      image.data[i * 4 + 3] = 255;
     }
     ctx.putImageData(image, 0, 0);
     lit.maps[cacheKey] = canvas;
     return canvas;
+  }
+
+  // Faisceau de chaque source, vu de dessus ou en 3D : d'où part la lumière et où elle va.
+  // Plus dense près de la source ; étroit pour un snoot ou une grille, large et diffus pour une boîte.
+  function lightBeamShape(light, scene) {
+    const subject = scene.subject;
+    const toSubject = subject ? Math.hypot(subject.x - light.x, subject.y - light.y) : 2;
+    const length = Math.max(0.9, Math.min(4.2, toSubject * 1.25));
+    const half = Math.min(80, light.angle) * Math.PI / 180;
+    const narrow = light.angle < 30;
+    return {
+      length: length,
+      half: half,
+      // Opacité au départ : un faisceau étroit est dense, une grande boîte éclaire large et doux.
+      alpha: light.bounce ? 0.14 : narrow ? 0.5 : light.angle > 70 ? 0.24 : 0.34
+    };
+  }
+
+  function beamColor(light, alpha) {
+    const rgb = light.rgb || [1, 1, 1];
+    const peak = Math.max(rgb[0], rgb[1], rgb[2], 1e-6);
+    // Teinte de la source (gélatine, tungstène), éclaircie pour rester lisible sur le fond sombre.
+    const channel = function (v) { return Math.round(255 * Math.pow(Math.min(1, v / peak), 1 / 2.2) * 0.85 + 38); };
+    return `rgba(${channel(rgb[0])}, ${channel(rgb[1])}, ${channel(rgb[2])}, ${alpha})`;
+  }
+
+  function drawPlanBeams(ctx, metrics, lit) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    lit.field.lights.forEach(function (light) {
+      const flat = Math.hypot(light.aim[0], light.aim[1]);
+      if (flat < 0.05) return; // source tournée vers le bas : déjà visible sur la carte
+      const shape = lightBeamShape(light, lit.scene);
+      const heading = Math.atan2(light.aim[1], light.aim[0]);
+      const origin = studioToPlan(light.x, light.y, metrics);
+      const radius = shape.length * metrics.scale;
+      const gradient = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius);
+      gradient.addColorStop(0, beamColor(light, shape.alpha));
+      gradient.addColorStop(0.55, beamColor(light, shape.alpha * 0.35));
+      gradient.addColorStop(1, beamColor(light, 0));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(origin.x, origin.y);
+      ctx.arc(origin.x, origin.y, radius, heading - shape.half, heading + shape.half);
+      ctx.closePath();
+      ctx.fill();
+      // Bords du faisceau en trait fin, qui s'estompe : on lit sa direction et son ouverture.
+      if (shape.half <= 78 * Math.PI / 180) {
+        const edge = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius * 0.8);
+        edge.addColorStop(0, beamColor(light, 0.7));
+        edge.addColorStop(1, beamColor(light, 0));
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = Math.max(1, 1.2 * metrics.unit);
+        ctx.setLineDash([4 * metrics.unit, 4 * metrics.unit]);
+        [-1, 1].forEach(function (side) {
+          const a = heading + side * shape.half;
+          ctx.beginPath();
+          ctx.moveTo(origin.x, origin.y);
+          ctx.lineTo(origin.x + Math.cos(a) * radius * 0.8, origin.y + Math.sin(a) * radius * 0.8);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+      }
+    });
+    ctx.restore();
+  }
+
+  function convexHull(points) {
+    const list = points.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+    function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+    const lower = [];
+    list.forEach(function (p) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+      lower.push(p);
+    });
+    const upper = [];
+    list.slice().reverse().forEach(function (p) {
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+      upper.push(p);
+    });
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+
+  function drawIsoBeams(ctx, metrics, lit) {
+    ctx.save();
+    // Les faisceaux restent dans la pièce (volume du plateau jusqu'à la hauteur du fond).
+    const W = STUDIO.width;
+    const D = STUDIO.depth;
+    const H = STUDIO.backdropHeight;
+    const room = convexHull([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [W, D, H], [0, D, H]].map(function (p) {
+      return isoProject(p[0], p[1], p[2], metrics);
+    }));
+    ctx.beginPath();
+    room.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalCompositeOperation = "screen";
+    lit.field.lights.forEach(function (light) {
+      const shape = lightBeamShape(light, lit.scene);
+      const aim = light.aim;
+      // Base orthonormée autour de l'axe du faisceau.
+      const helper = Math.abs(aim[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      let u = [aim[1] * helper[2] - aim[2] * helper[1], aim[2] * helper[0] - aim[0] * helper[2], aim[0] * helper[1] - aim[1] * helper[0]];
+      const un = Math.hypot(u[0], u[1], u[2]) || 1;
+      u = [u[0] / un, u[1] / un, u[2] / un];
+      const v = [aim[1] * u[2] - aim[2] * u[1], aim[2] * u[0] - aim[0] * u[2], aim[0] * u[1] - aim[1] * u[0]];
+      const length = shape.length * 0.8;
+      // Grandes sources : le cône est dessiné plus fermé (sinon il remplit toute la pièce).
+      const radius = Math.tan(Math.min(shape.half, 0.9)) * length;
+      const end = [light.x + aim[0] * length, light.y + aim[1] * length, light.z + aim[2] * length];
+      const points = [isoProject(light.x, light.y, light.z, metrics)];
+      for (let k = 0; k < 16; k += 1) {
+        const a = k / 16 * Math.PI * 2;
+        const c = Math.cos(a) * radius;
+        const s = Math.sin(a) * radius;
+        // Le faisceau s'arrête au sol.
+        points.push(isoProject(end[0] + u[0] * c + v[0] * s, end[1] + u[1] * c + v[1] * s, Math.max(0, end[2] + u[2] * c + v[2] * s), metrics));
+      }
+      const hull = convexHull(points);
+      const apex = points[0];
+      const tip = isoProject(end[0], end[1], Math.max(0, end[2]), metrics);
+      const gradient = ctx.createLinearGradient(apex.x, apex.y, tip.x, tip.y);
+      gradient.addColorStop(0, beamColor(light, shape.alpha * 0.9));
+      gradient.addColorStop(1, beamColor(light, 0));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      hull.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Courbes d'égal éclairement (1 IL) : un posemètre à hauteur du visage, dôme tourné vers l'appareil,
+  // promené sur le plateau. 0 = la lecture sur le sujet.
+  const CONTOUR_MIN = -4;
+  const CONTOUR_MAX = 2;
+  function buildContours(lit) {
+    if (lit.contours) return lit.contours;
+    const scene = lit.scene;
+    const subject = scene.subject;
+    if (!subject) return (lit.contours = { segments: [], labels: [], backdrop: null });
+    const camera = scene.camera || { x: subject.x, y: subject.y + 2 };
+    let dir = [camera.x - subject.x, camera.y - subject.y, 0];
+    const dn = Math.hypot(dir[0], dir[1]) || 1;
+    dir = [dir[0] / dn, dir[1] / dn, 0];
+    const luminance = function (e) { return 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2]; };
+    const reference = luminance(lit.field.at(subject.x, subject.y + dir[1] * 0.12, subject.faceZ, dir)) || lit.field.reference;
+    const cell = 0.1;
+    const y0 = STUDIO.backdropDepth;
+    const cols = Math.max(2, Math.round(STUDIO.width / cell));
+    const rows = Math.max(2, Math.round((STUDIO.depth - y0) / cell));
+    const values = new Float32Array(cols * rows);
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const x = (col + 0.5) * STUDIO.width / cols;
+        const y = y0 + (row + 0.5) * (STUDIO.depth - y0) / rows;
+        values[row * cols + col] = luminance(lit.field.at(x, y, subject.faceZ, dir));
+      }
+    }
+    smoothGrid(values, cols, rows, 1);
+    for (let i = 0; i < values.length; i += 1) values[i] = Math.log2(Math.max(1e-6, values[i] / reference));
+    const px = function (col) { return (col + 0.5) * STUDIO.width / cols; };
+    const py = function (row) { return y0 + (row + 0.5) * (STUDIO.depth - y0) / rows; };
+    const segments = [];
+    for (let level = CONTOUR_MIN; level <= CONTOUR_MAX; level += 1) {
+      for (let row = 0; row < rows - 1; row += 1) {
+        for (let col = 0; col < cols - 1; col += 1) {
+          const a = values[row * cols + col];
+          const b = values[row * cols + col + 1];
+          const c = values[(row + 1) * cols + col + 1];
+          const d = values[(row + 1) * cols + col];
+          const points = [];
+          // Arêtes du carré : interpolation linéaire là où la courbe les traverse.
+          [[a, b, px(col), py(row), px(col + 1), py(row)], [b, c, px(col + 1), py(row), px(col + 1), py(row + 1)],
+            [c, d, px(col + 1), py(row + 1), px(col), py(row + 1)], [d, a, px(col), py(row + 1), px(col), py(row)]].forEach(function (edge) {
+            if ((edge[0] < level) === (edge[1] < level)) return;
+            const t = (level - edge[0]) / (edge[1] - edge[0]);
+            points.push([edge[2] + (edge[4] - edge[2]) * t, edge[3] + (edge[5] - edge[3]) * t]);
+          });
+          if (points.length >= 2) segments.push({ level: level, a: points[0], b: points[1] });
+          if (points.length === 4) segments.push({ level: level, a: points[2], b: points[3] });
+        }
+      }
+    }
+    // Une étiquette par courbe, près de l'horizontale du sujet, sans chevaucher les autres ni le sujet.
+    const labels = [];
+    for (let level = CONTOUR_MAX; level >= CONTOUR_MIN; level -= 1) {
+      const candidates = segments.filter(function (segment) { return segment.level === level; }).map(function (segment) {
+        const mx = (segment.a[0] + segment.b[0]) / 2;
+        const my = (segment.a[1] + segment.b[1]) / 2;
+        return { x: mx, y: my, level: level, cost: Math.abs(my - subject.y) * 2 + Math.abs(mx - subject.x) * 0.25 + (mx < subject.x ? 0.4 : 0) };
+      }).filter(function (c) {
+        if (Math.hypot(c.x - subject.x, c.y - subject.y) < 0.45) return false;
+        return labels.every(function (placed) { return Math.hypot(c.x - placed.x, (c.y - placed.y) * 2.2) > 0.75; });
+      }).sort(function (a, b) { return a.cost - b.cost; });
+      if (candidates.length) labels.push(candidates[0]);
+    }
+    const backdropReading = luminance(lit.field.at(subject.x, 0.02, Math.min(1.4, subject.faceZ), [0, 1, 0]));
+    lit.contours = {
+      segments: segments,
+      labels: labels,
+      backdrop: backdropReading > 0 ? Math.log2(backdropReading / reference) : null
+    };
+    return lit.contours;
+  }
+
+  function formatEv(value) {
+    const rounded = Math.round(value * 10) / 10;
+    const text = Math.abs(rounded).toLocaleString(state.language || "fr", { maximumFractionDigits: 1 });
+    const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
+    return `${sign}${text} ${getUiCopy("renderEv")}`;
+  }
+
+  function drawContourLabel(ctx, text, x, y, metrics) {
+    const fontSize = getPlanLabelFontSize(metrics) * 0.92;
+    ctx.font = canvasFont(fontSize, 600);
+    const width = ctx.measureText(isolateNumbers(text)).width + fontSize * 1.3;
+    const height = Math.round(fontSize * 1.7);
+    roundRect(ctx, x - width / 2, y - height / 2, width, height, height / 2);
+    ctx.fillStyle = "rgba(10, 11, 14, 0.8)";
+    ctx.fill();
+    ctx.fillStyle = "#f4efe6";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(isolateNumbers(text), x, y + fontSize * 0.06);
+  }
+
+  function drawPlanContours(ctx, metrics, lit) {
+    if (!state.lightContours || state.interaction) return;
+    const contours = buildContours(lit);
+    ctx.save();
+    roundRect(ctx, metrics.left, metrics.top, STUDIO.width * metrics.scale, STUDIO.depth * metrics.scale, PLAN_CORNER_RADIUS * metrics.unit);
+    ctx.clip();
+    ctx.lineCap = "round";
+    contours.segments.forEach(function (segment) {
+      const a = studioToPlan(segment.a[0], segment.a[1], metrics);
+      const b = studioToPlan(segment.b[0], segment.b[1], metrics);
+      // 0 (le sujet) en plein, les autres en plus fin.
+      ctx.strokeStyle = segment.level === 0 ? "rgba(255, 214, 150, 0.95)" : "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = (segment.level === 0 ? 1.8 : 1) * metrics.unit;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    });
+    contours.labels.forEach(function (label) {
+      const p = studioToPlan(label.x, label.y, metrics);
+      drawContourLabel(ctx, label.level === 0 ? `0 ${getUiCopy("renderEv")}` : formatEv(label.level), p.x, p.y, metrics);
+    });
+    if (contours.backdrop !== null) {
+      const p = studioToPlan(STUDIO.width / 2, STUDIO.backdropDepth / 2, metrics);
+      drawContourLabel(ctx, `${getUiCopy("lightContoursBackdrop")} ${formatEv(contours.backdrop)}`, p.x, p.y, metrics);
+    }
+    ctx.restore();
   }
 
   // Sol et fond du plan : on assombrit la pièce, puis on ajoute la lumière reçue.
@@ -4742,6 +5065,11 @@
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(buildLightMap(lit, "plan"), left, top, width, height);
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, left, top, width, height, PLAN_CORNER_RADIUS * metrics.unit);
+    ctx.clip();
+    drawPlanBeams(ctx, metrics, lit);
     ctx.restore();
   }
 
@@ -4787,6 +5115,7 @@
     ctx.transform(sx * wx, sy * wx, 0, sz * wz, metrics.originX + (D / 2 - W / 2) * sx, metrics.originY - (W / 2 + D / 2) * sy - H * sz);
     ctx.drawImage(wallMap, 0, 0);
     ctx.restore();
+    drawIsoBeams(ctx, metrics, lit);
   }
 
   function syncLightViewToggle() {
@@ -4795,6 +5124,20 @@
     refs.lightViewToggle.setAttribute("aria-pressed", state.lightView ? "true" : "false");
     refs.lightViewToggle.title = getUiCopy("lightViewHint");
     if (refs.lightViewToggleLabel) refs.lightViewToggleLabel.textContent = getUiCopy("lightView");
+    if (refs.lightContoursToggle) {
+      // Les courbes se lisent sur le plan, seulement quand l'aperçu de l'éclairage est allumé.
+      refs.lightContoursToggle.hidden = !state.lightView || state.primaryView === "iso";
+      refs.lightContoursToggle.classList.toggle("active", state.lightContours);
+      refs.lightContoursToggle.setAttribute("aria-pressed", state.lightContours ? "true" : "false");
+      refs.lightContoursToggle.title = getUiCopy("lightContoursHint");
+      if (refs.lightContoursLabel) refs.lightContoursLabel.textContent = getUiCopy("lightContours");
+    }
+  }
+
+  function toggleLightContours() {
+    state.lightContours = !state.lightContours;
+    try { window.localStorage.setItem(STORAGE_KEY_LIGHT_CONTOURS, state.lightContours ? "1" : "0"); } catch (error) { /* visite seulement */ }
+    renderAll();
   }
 
   function toggleLightView() {
@@ -6506,7 +6849,10 @@
     drawPlanGrid(ctx, metrics);
     // Aperçu de l'éclairage (à l'écran seulement, pas dans les exports).
     const lit = targetCtx ? null : getLightField();
-    if (lit) drawPlanLightMap(ctx, metrics, lit);
+    if (lit) {
+      drawPlanLightMap(ctx, metrics, lit);
+      if (!compact) drawPlanContours(ctx, metrics, lit);
+    }
     if (!compact) drawPlanMeasures(ctx, metrics);
 
     drawPlanItems(ctx, metrics, lit);
@@ -8091,6 +8437,10 @@
       } finally {
         state.language = previous;
       }
+    },
+    // Description du plateau telle que la vue Rendu la reçoit (tests et captures).
+    renderScene: function () {
+      return buildRenderScene(true);
     },
     renderView: function (view, width, height) {
       const canvas = document.createElement("canvas");

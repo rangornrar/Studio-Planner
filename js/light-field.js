@@ -97,6 +97,28 @@
     return Math.max(0.15, Math.max(source.width || 0, source.depth || 0));
   }
 
+  // Forme de la surface lumineuse (m) : largeur, hauteur, ronde ou non. Sert aux reflets et aux sources étendues du rendu.
+  function shapeOf(source, size) {
+    const id = source.variantId;
+    const kind = source.kind;
+    if (id === "led-panel-1x1") return [0.3, 0.3, false];
+    if (id === "led-panel-1x2") return [0.3, 0.6, false];
+    if (id === "led-panel-kino4x120") return [0.5, 1.2, false];
+    if (id === "obj-window") return [1, 1.3, false];
+    const dims = /(\d+)x(\d+)$/.exec(id);
+    if (dims && (kind === "softbox-rect" || kind === "striplight" || kind === "led-panel")) {
+      const a = Number(dims[1]) / 100;
+      const b = Number(dims[2]) / 100;
+      return [Math.min(a, b), Math.max(a, b), false];
+    }
+    if (kind === "tube") {
+      const length = /tube-(\d+)/.exec(id);
+      return [0.035, length ? Number(length[1]) / 100 : 0.6, false];
+    }
+    if (/^(softbox-octa|softbox-parabolic|umbrella|lantern|beauty-dish|ringlight|speedlight|spot-head|spot-projector)$/.test(kind || "")) return [size, size, true];
+    return [size, size, false];
+  }
+
   function colorOf(id) {
     if (GEL_COLORS[id]) return GEL_COLORS[id];
     if (id.indexOf("tungsten-") === 0) return "#ffc489";
@@ -236,7 +258,7 @@
         const beam = beamOf(id, item.kind);
         lights.push({
           id: item.id, variantId: id, kind: item.kind, x: item.x, y: item.y, z: z, aim: aim,
-          angle: beam[0], penumbra: beam[1], size: size, color: colorOf(id),
+          angle: beam[0], penumbra: beam[1], size: size, shape: shapeOf(item, size), color: colorOf(id),
           intensity: strengthOf(id, item.kind) * Math.max(0.05, (item.power || 100) / 100) * 5,
           visible: true
         });
@@ -271,6 +293,7 @@
         light.y = frame.item.y;
         light.z = frame.z;
         light.size = Math.max(light.size, frame.width);
+        light.shape = [frame.width, frame.height, false];
         light.angle = Math.max(light.angle, 78);
         light.penumbra = 1;
         light.aim = aimAt(light.x, light.y, light.z, subject.x, subject.y, subject.faceZ);
@@ -299,7 +322,7 @@
         id: "bounce-" + panel.item.id, variantId: panel.item.variantId, kind: "bounce",
         x: panel.item.x, y: panel.item.y, z: Math.max(0.5, Math.min(1.45, panel.z)),
         aim: aimAt(panel.item.x, panel.item.y, panel.z, subject.x, subject.y, subject.faceZ),
-        angle: 80, penumbra: 1, size: Math.max(panel.width, panel.height), color: color,
+        angle: 80, penumbra: 1, size: Math.max(panel.width, panel.height), shape: [panel.width, panel.height, /^reflector-(80|110)$/.test(panel.item.variantId)], color: color,
         intensity: total * panel.albedo * area / Math.PI * 2.5, visible: false, bounce: true
       });
     });
