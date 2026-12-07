@@ -195,8 +195,7 @@
         mode: { label: "Fashion", description: "Silhouettes, full length and more contrasted editorial light." },
         product: { label: "Product", description: "Packshots, tabletop and controlled advertising sets." },
         group: { label: "Group", description: "Duo, family, kids and small teams in studio." },
-        boudoir: { label: "Boudoir", description: "Intimate, soft or luxurious setups for boudoir series." },
-        erotique: { label: "Erotic", description: "Sensual, low-key or graphic setups without stage clutter." },
+        boudoir: { label: "Boudoir", description: "Intimate, soft, luxurious or graphic setups for boudoir series." },
         nu: { label: "Fine art nude", description: "Sculptural, high-key or graphic nude lighting." },
         video: { label: "Video", description: "Interviews, podcast, greenscreen and hybrid sets." },
         creative: { label: "Creative", description: "Projection, mirror, chroma and shadow-driven presets." }
@@ -317,8 +316,7 @@
         mode: { label: "Moda", description: "Siluetas, cuerpo entero y luz editorial con más contraste." },
         product: { label: "Producto", description: "Packshots, tabletop y sets publicitarios controlados." },
         group: { label: "Grupo", description: "Dúo, familia, niños y pequeños equipos en estudio." },
-        boudoir: { label: "Boudoir", description: "Ambientes íntimos, suaves o lujosos para series boudoir." },
-        erotique: { label: "Erótico", description: "Setups sensuales, low key o gráficos sin recargar la escena." },
+        boudoir: { label: "Boudoir", description: "Ambientes íntimos, suaves, lujosos o gráficos para series boudoir." },
         nu: { label: "Desnudo artístico", description: "Iluminación escultórica, high key o gráfica para desnudo." },
         video: { label: "Video", description: "Entrevistas, podcast, greenscreen y sets híbridos." },
         creative: { label: "Creativo", description: "Presets con proyección, espejo, chroma y sombras." }
@@ -439,8 +437,7 @@
         mode: { label: "Mode", description: "Silhouetten, Ganzkörper und kontrastreicheres Editorial-Licht." },
         product: { label: "Produkt", description: "Packshots, Tabletop und kontrollierte Werbe-Sets." },
         group: { label: "Gruppe", description: "Duo, Familie, Kinder und kleine Teams im Studio." },
-        boudoir: { label: "Boudoir", description: "Intime, weiche oder luxuriöse Setups für Boudoir-Serien." },
-        erotique: { label: "Erotik", description: "Sinnliche, Low-Key- oder grafische Setups ohne Bühnenchaos." },
+        boudoir: { label: "Boudoir", description: "Intime, weiche, luxuriöse oder grafische Setups für Boudoir-Serien." },
         nu: { label: "Kunstakt", description: "Skulpturales, High-Key- oder grafisches Licht für Akt." },
         video: { label: "Video", description: "Interviews, Podcast, Greenscreen und hybride Sets." },
         creative: { label: "Kreativ", description: "Presets mit Projektion, Spiegel, Chroma und Schatten." }
@@ -561,8 +558,7 @@
         mode: { label: "موضة", description: "سيلويت وتصوير كامل الجسم وإضاءة تحريرية أكثر تبايناً." },
         product: { label: "منتج", description: "باك شوت وتصوير طاولة وإعدادات إعلانية مضبوطة." },
         group: { label: "مجموعة", description: "ثنائي وعائلة وأطفال وفرق صغيرة في الاستوديو." },
-        boudoir: { label: "بودوار", description: "أجواء حميمة وناعمة أو فاخرة لسلاسل البودوار." },
-        erotique: { label: "إيروتيك", description: "إعدادات حسية ولو-كي أو جرافيكية بدون ازدحام في المشهد." },
+        boudoir: { label: "بودوار", description: "أجواء حميمة وناعمة أو فاخرة أو جرافيكية لسلاسل البودوار." },
         nu: { label: "نود فني", description: "إضاءة نحتية أو هاي-كي أو جرافيكية للنود الفني." },
         video: { label: "فيديو", description: "مقابلات وبودكاست وغرين سكرين وإعدادات هجينة." },
         creative: { label: "إبداعي", description: "إعدادات بالإسقاط والمرآة والكروما والظلال." }

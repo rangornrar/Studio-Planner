@@ -2069,7 +2069,7 @@
     {
       id: "boudoir",
       label: "Boudoir",
-      description: "Ambiances intimes, douces ou luxueuses pour séries boudoir.",
+      description: "Ambiances intimes, douces, luxueuses ou graphiques pour séries boudoir.",
       presets: [
         {
           id: "boudoir-window-soft",
@@ -2131,17 +2131,10 @@
             { variantId: "strip-40x140", x: 5.95, y: 3.45, rotation: 181, power: 60 },
             { variantId: "mirror-standing", x: 6.45, y: 2.9, rotation: 270 }
           ]
-        }
-      ]
-    },
-    {
-      id: "erotique",
-      label: "Érotique",
-      description: "Setups sensuels, low key ou graphiques, sans surcharge de scène.",
-      presets: [
+        },
         {
-          id: "erotique-projector-shadow",
-          name: "Érotique shadow projector",
+          id: "boudoir-projector-shadow",
+          name: "Boudoir projecteur d'ombres",
           summary: "Projecteur optique, rim Fresnel et neg fill très contrôle.",
           floorId: "black",
           backdropId: "charcoal",
@@ -2154,8 +2147,8 @@
           ]
         },
         {
-          id: "erotique-neon-tubes",
-          name: "Érotique néon tubes",
+          id: "boudoir-neon-tubes",
+          name: "Boudoir néon tubes",
           summary: "Deux tubes longs et un COB frontal pour ambiance néon studio.",
           floorId: "charcoal",
           backdropId: "plum",
@@ -2168,8 +2161,8 @@
           ]
         },
         {
-          id: "erotique-sofa-contrast",
-          name: "Érotique sofa contrast",
+          id: "boudoir-sofa-contrast",
+          name: "Boudoir canapé contrasté",
           summary: "Sofa central, parapluie argent et bande latérale de séparation.",
           floorId: "charcoal",
           backdropId: "brick",
@@ -2608,11 +2601,19 @@
     return LANGUAGE_OPTIONS.some(function (option) { return option.id === browserLanguage; }) ? browserLanguage : "fr";
   }
 
+  const PRESET_ALIASES = {
+    "erotique-projector-shadow": "boudoir-projector-shadow",
+    "erotique-neon-tubes": "boudoir-neon-tubes",
+    "erotique-sofa-contrast": "boudoir-sofa-contrast"
+  };
+
   function getLaunchOptions() {
     try {
       const params = new URLSearchParams(window.location.search);
       const language = String(params.get("lang") || "").slice(0, 2).toLowerCase();
-      const preset = String(params.get("preset") || "").trim();
+      const requested = String(params.get("preset") || "").trim();
+      // Anciens identifiants (catégorie fusionnée dans Boudoir) : les liens déjà partagés restent valides.
+      const preset = PRESET_ALIASES[requested] || requested;
       return {
         language: LANGUAGE_OPTIONS.some(function (option) { return option.id === language; }) ? language : "",
         preset: preset
