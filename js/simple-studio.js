@@ -1532,6 +1532,65 @@
   ];
   const STUDIO_PRESET_CATEGORIES = [
     {
+      id: "classics",
+      label: "Schémas classiques",
+      description: "Les schémas de base du portrait : Rembrandt, papillon, loop et split.",
+      presets: [
+        {
+          id: "rembrandt-classic",
+          name: "Rembrandt classique",
+          summary: "Lumière haute à 55°, neg fill opposé : triangle de lumière sur la joue côté ombre.",
+          floorId: "charcoal",
+          backdropId: "dark-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-rect60x90", x: 2.69, y: 4.02, rotation: 325, power: 100 },
+            { variantId: "negfill-120x200", x: 5.2, y: 3.2, rotation: 185 }
+          ]
+        },
+        {
+          id: "butterfly-paramount",
+          name: "Papillon (Paramount)",
+          summary: "Beauty dish haut dans l'axe, réflecteur sous le visage : ombre en papillon sous le nez.",
+          floorId: "light-gray",
+          backdropId: "neutral-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "beauty-dish-55", x: 4.0, y: 4.25, rotation: 270, power: 100 },
+            { variantId: "reflector-110", x: 4.0, y: 3.65, rotation: 270 }
+          ]
+        },
+        {
+          id: "loop-portrait",
+          name: "Loop portrait",
+          summary: "Octa à 35° un peu au-dessus des yeux : petite boucle d'ombre du nez, réflecteur opposé.",
+          floorId: "white",
+          backdropId: "light-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-octa90", x: 3.08, y: 4.41, rotation: 305, power: 100 },
+            { variantId: "reflector-110", x: 5.21, y: 3.8, rotation: 210 }
+          ]
+        },
+        {
+          id: "split-light",
+          name: "Split lumière latérale",
+          summary: "Source à 90° et neg fill opposé : une moitié du visage dans la lumière, l'autre dans l'ombre.",
+          floorId: "charcoal",
+          backdropId: "charcoal",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-rect60x90", x: 2.7, y: 3.1, rotation: 0, power: 100 },
+            { variantId: "negfill-120x200", x: 5.2, y: 3.1, rotation: 180 }
+          ]
+        }
+      ]
+    },
+    {
       id: "portrait",
       label: "Portrait",
       description: "Headshots, book comédien et portraits éditoriaux polyvalents.",
@@ -1545,9 +1604,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-octa120", x: 2.55, y: 2.3, rotation: 28 },
-            { variantId: "reflector-110", x: 5.75, y: 3.1, rotation: 200 },
-            { variantId: "flag-60x90", x: 6.35, y: 2.25, rotation: 200 }
+            { variantId: "softbox-octa120", x: 2.55, y: 3.9, rotation: 331, power: 100 },
+            { variantId: "reflector-110", x: 5.75, y: 3.1, rotation: 180 },
+            { variantId: "flag-60x90", x: 6.35, y: 2.25, rotation: 160 }
           ]
         },
         {
@@ -1559,9 +1618,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.35, y: 2.25, rotation: 30 },
-            { variantId: "reflector-panel", x: 5.55, y: 3.1, rotation: 180 },
-            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 90 },
+            { variantId: "softbox-rect90x120", x: 2.35, y: 3.85, rotation: 334, power: 100 },
+            { variantId: "reflector-panel", x: 5.55, y: 3.1, rotation: 182 },
+            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 180 },
             { variantId: "tether-station", x: 5.95, y: 4.65, rotation: 0 }
           ]
         },
@@ -1574,10 +1633,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-octa90", x: 2.55, y: 2.2, rotation: 28 },
-            { variantId: "negfill-120x200", x: 5.85, y: 3.0, rotation: 90 },
-            { variantId: "fresnel-200", x: 6.2, y: 1.95, rotation: 210 },
-            { variantId: "flag-60x90", x: 1.7, y: 2.8, rotation: 95 }
+            { variantId: "softbox-octa90", x: 2.55, y: 4.0, rotation: 328, power: 100 },
+            { variantId: "negfill-120x200", x: 5.85, y: 3.0, rotation: 177 },
+            { variantId: "fresnel-200", x: 6.2, y: 1.95, rotation: 152, power: 70 },
+            { variantId: "flag-60x90", x: 1.7, y: 2.8, rotation: 7 }
           ]
         },
         {
@@ -1589,10 +1648,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "diffusion-200x200", x: 2.05, y: 2.55, rotation: 90 },
-            { variantId: "cob-led-600", x: 1.25, y: 2.55, rotation: 25 },
-            { variantId: "vflat-120x240", x: 6.0, y: 2.9, rotation: 90 },
-            { variantId: "reflector-panel", x: 4.75, y: 4.1, rotation: 0 }
+            { variantId: "diffusion-200x200", x: 2.05, y: 3.65, rotation: 344 },
+            { variantId: "cob-led-600", x: 1.25, y: 3.65, rotation: 349, power: 100 },
+            { variantId: "vflat-120x240", x: 6.0, y: 2.9, rotation: 174 },
+            { variantId: "reflector-panel", x: 4.75, y: 4.1, rotation: 233 }
           ]
         }
       ]
@@ -1611,10 +1670,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "beauty-dish-70", x: 4.0, y: 1.95, rotation: 90 },
-            { variantId: "reflector-110", x: 4.0, y: 4.0, rotation: 270 },
-            { variantId: "flag-90x120", x: 2.6, y: 2.95, rotation: 90 },
-            { variantId: "flag-90x120", x: 5.4, y: 2.95, rotation: 90 }
+            { variantId: "beauty-dish-70", x: 4.0, y: 4.15, rotation: 270, power: 100 },
+            { variantId: "reflector-110", x: 4.0, y: 3.6, rotation: 270 },
+            { variantId: "flag-90x120", x: 2.6, y: 2.95, rotation: 4 },
+            { variantId: "flag-90x120", x: 5.4, y: 2.95, rotation: 176 }
           ]
         },
         {
@@ -1626,10 +1685,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.0, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "ringlight-45", x: 4.0, y: 2.1, rotation: 90 },
-            { variantId: "flag-60x90", x: 2.7, y: 2.95, rotation: 90 },
-            { variantId: "flag-60x90", x: 5.3, y: 2.95, rotation: 90 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.0, rotation: 270 }
+            { variantId: "ringlight-45", x: 4.0, y: 4.7, rotation: 270, power: 100 },
+            { variantId: "flag-60x90", x: 2.7, y: 2.95, rotation: 2 },
+            { variantId: "flag-60x90", x: 5.3, y: 2.95, rotation: 178 },
+            { variantId: "reflector-110", x: 4.0, y: 3.6, rotation: 270 }
           ]
         },
         {
@@ -1641,10 +1700,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "beauty-dish-55", x: 4.0, y: 1.95, rotation: 90 },
-            { variantId: "strip-30x120", x: 2.25, y: 3.0, rotation: 18 },
-            { variantId: "strip-30x120", x: 5.75, y: 3.0, rotation: 162 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.15, rotation: 0 }
+            { variantId: "beauty-dish-55", x: 4.0, y: 4.15, rotation: 270, power: 100 },
+            { variantId: "strip-30x120", x: 2.25, y: 2.6, rotation: 14, power: 60 },
+            { variantId: "strip-30x120", x: 5.75, y: 2.6, rotation: 166, power: 60 },
+            { variantId: "reflector-110", x: 4.0, y: 3.65, rotation: 270 }
           ]
         },
         {
@@ -1655,10 +1714,10 @@
           backdropId: "blush",
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
-            { variantId: "stool-high", x: 4.0, y: 3.65, rotation: 0 },
+            { variantId: "stool-high", x: 4.0, y: 3.1, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.1, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.4, y: 2.35, rotation: 32 },
-            { variantId: "led-panel-1x2", x: 5.45, y: 2.3, rotation: 148 },
+            { variantId: "led-panel-1x2", x: 2.4, y: 3.85, rotation: 335, power: 100 },
+            { variantId: "led-panel-1x2", x: 5.45, y: 3.9, rotation: 209, power: 70 },
             { variantId: "mirror-standing", x: 6.0, y: 2.8, rotation: 270 },
             { variantId: "makeup-station", x: 6.3, y: 3.75, rotation: 270 }
           ]
@@ -1671,21 +1730,6 @@
       description: "Portrait business, dirigeant et communication d'entreprise.",
       presets: [
         {
-          id: "corporate-gray-clean",
-          name: "Corporate gris propre",
-          summary: "Recta clé, rebond doux et tether pour flux rapide.",
-          floorId: "light-gray",
-          backdropId: "neutral-gray",
-          items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
-            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.35, y: 2.35, rotation: 30 },
-            { variantId: "reflector-110", x: 5.7, y: 3.1, rotation: 190 },
-            { variantId: "flag-60x90", x: 6.35, y: 2.3, rotation: 200 },
-            { variantId: "tether-station", x: 5.9, y: 4.6, rotation: 0 }
-          ]
-        },
-        {
           id: "executive-desk",
           name: "Portrait dirigeant bureau",
           summary: "Bureau hero, LED clé et fond structuré vidéo corporate.",
@@ -1693,11 +1737,11 @@
           backdropId: "steel",
           items: [
             { variantId: "desk-140", x: 4.0, y: 3.65, rotation: 0 },
-            { variantId: "chair-standard", x: 4.0, y: 4.1, rotation: 0 },
+            { variantId: "chair-standard", x: 4.0, y: 3.15, rotation: 0 },
             { variantId: "subject-adult", x: 4.0, y: 3.15, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.4, y: 2.35, rotation: 30 },
-            { variantId: "tube-120", x: 6.15, y: 1.85, rotation: 180 },
+            { variantId: "led-panel-1x2", x: 2.4, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "tube-120", x: 6.15, y: 1.85, rotation: 149, power: 70 },
             { variantId: "monitor-station", x: 5.9, y: 4.55, rotation: 0 }
           ]
         },
@@ -1710,9 +1754,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "umbrella-shoot-105", x: 2.45, y: 2.2, rotation: 34 },
-            { variantId: "reflector-80", x: 5.7, y: 3.0, rotation: 196 },
-            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 90 }
+            { variantId: "umbrella-shoot-105", x: 2.45, y: 3.9, rotation: 331, power: 100 },
+            { variantId: "reflector-80", x: 5.7, y: 3.0, rotation: 178 },
+            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 180 }
           ]
         }
       ]
@@ -1731,10 +1775,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.0, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.3, y: 2.15, rotation: 30 },
-            { variantId: "strip-40x140", x: 2.2, y: 4.2, rotation: 340 },
-            { variantId: "strip-40x140", x: 5.85, y: 4.05, rotation: 200 },
-            { variantId: "negfill-120x200", x: 6.6, y: 3.0, rotation: 90 }
+            { variantId: "softbox-parabolic150", x: 2.3, y: 3.85, rotation: 333, power: 100 },
+            { variantId: "strip-40x140", x: 2.2, y: 1.8, rotation: 34, power: 60 },
+            { variantId: "strip-40x140", x: 5.85, y: 1.95, rotation: 150, power: 60 },
+            { variantId: "negfill-120x200", x: 6.6, y: 3.0, rotation: 180 }
           ]
         },
         {
@@ -1744,11 +1788,11 @@
           floorId: "white",
           backdropId: "cream",
           items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.35, rotation: 270 },
-            { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.15, y: 2.3, rotation: 24 },
-            { variantId: "softbox-rect90x120", x: 5.9, y: 2.35, rotation: 156 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.55, rotation: 0 }
+            { variantId: "subject-adult", x: 4.0, y: 2.6, rotation: 270 },
+            { variantId: "camera-high", x: 4.0, y: 5.6, rotation: 270 },
+            { variantId: "softbox-rect90x120", x: 2.15, y: 2.9, rotation: 351, power: 100 },
+            { variantId: "softbox-rect90x120", x: 5.9, y: 2.85, rotation: 187, power: 70 },
+            { variantId: "reflector-panel", x: 3.07, y: 3.71, rotation: 310 }
           ]
         },
         {
@@ -1760,9 +1804,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.15, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "strip-40x140", x: 2.15, y: 2.9, rotation: 8 },
-            { variantId: "strip-40x140", x: 5.85, y: 2.9, rotation: 172 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.4, rotation: 0 }
+            { variantId: "strip-40x140", x: 2.15, y: 2.7, rotation: 14, power: 100 },
+            { variantId: "strip-40x140", x: 5.85, y: 2.7, rotation: 166, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.26, rotation: 310 }
           ]
         },
         {
@@ -1774,27 +1818,29 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.0, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "projector-19", x: 2.25, y: 2.15, rotation: 28 },
-            { variantId: "softbox-octa90", x: 5.65, y: 2.45, rotation: 150 },
-            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 90 },
-            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 90 },
+            { variantId: "projector-19", x: 2.25, y: 3.85, rotation: 334, power: 100 },
+            { variantId: "softbox-octa90", x: 5.65, y: 3.55, rotation: 198, power: 40 },
+            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 2 },
+            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 178 },
             { variantId: "applebox-full", x: 5.65, y: 4.45, rotation: 0 }
           ]
         },
         {
           id: "highkey-umbrellas",
           name: "High key umbrellas",
-          summary: "Double parapluie profond, rebond frontal et V-flats pour le blanc.",
+          summary: "Double parapluie profond, deux lumières de fond pour le blanc, rebond frontal et V-flats.",
           floorId: "white",
           backdropId: "super-white",
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.2, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "umbrella-deep-135", x: 2.05, y: 2.3, rotation: 28 },
-            { variantId: "umbrella-deep-135", x: 5.95, y: 2.3, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.5, rotation: 0 },
-            { variantId: "vflat-120x240", x: 1.1, y: 2.95, rotation: 90 },
-            { variantId: "vflat-120x240", x: 6.9, y: 2.95, rotation: 90 }
+            { variantId: "umbrella-deep-135", x: 2.05, y: 4.1, rotation: 335, power: 100 },
+            { variantId: "umbrella-deep-135", x: 5.95, y: 4.1, rotation: 205, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.31, rotation: 310 },
+            { variantId: "vflat-120x240", x: 1.1, y: 2.95, rotation: 5 },
+            { variantId: "vflat-120x240", x: 6.9, y: 2.95, rotation: 175 },
+            { variantId: "flash-background", x: 2.9, y: 1.5, rotation: 332, power: 100 },
+            { variantId: "flash-background", x: 5.1, y: 1.5, rotation: 208, power: 100 }
           ]
         }
       ]
@@ -1807,33 +1853,34 @@
         {
           id: "packshot-tabletop",
           name: "Packshot table-top",
-          summary: "Table produit, deux rectas, diffusion frontale et rebonds.",
+          summary: "Table produit, deux rectas à 45°, fond éclairé et rebond frontal.",
           floorId: "white",
           backdropId: "white",
           items: [
             { variantId: "table-120", x: 4.0, y: 2.95, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-rect60x90", x: 2.55, y: 2.1, rotation: 34 },
-            { variantId: "softbox-rect60x90", x: 5.45, y: 2.1, rotation: 146 },
-            { variantId: "diffusion-100x150", x: 4.0, y: 1.55, rotation: 0 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.15, rotation: 0 },
-            { variantId: "applebox-full", x: 5.85, y: 4.45, rotation: 0 }
+            { variantId: "softbox-rect60x90", x: 2.55, y: 3.8, rotation: 330, power: 100 },
+            { variantId: "softbox-rect60x90", x: 5.45, y: 3.8, rotation: 210, power: 70 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.06, rotation: 310 },
+            { variantId: "applebox-full", x: 5.85, y: 4.45, rotation: 0 },
+            { variantId: "flash-background", x: 4.0, y: 1.45, rotation: 270, power: 85 }
           ]
         },
         {
           id: "bottle-specular",
           name: "Bouteille spéculaire",
-          summary: "Deux strips, grande diffusion frontale et coupe noire latérale.",
+          summary: "Deux strips de contour, diffusion rétroéclairée derrière la bouteille et coupe noire latérale.",
           floorId: "white",
           backdropId: "white",
           items: [
             { variantId: "table-120", x: 4.0, y: 2.95, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "strip-30x120", x: 2.45, y: 2.45, rotation: 26 },
-            { variantId: "strip-30x120", x: 5.55, y: 2.45, rotation: 154 },
-            { variantId: "diffusion-200x200", x: 4.0, y: 1.55, rotation: 0 },
-            { variantId: "negfill-120x200", x: 6.6, y: 2.95, rotation: 90 },
-            { variantId: "applebox-half", x: 5.7, y: 4.35, rotation: 0 }
+            { variantId: "strip-30x120", x: 2.45, y: 2.45, rotation: 18, power: 70 },
+            { variantId: "strip-30x120", x: 5.55, y: 2.45, rotation: 162, power: 70 },
+            { variantId: "diffusion-200x200", x: 4.0, y: 1.55, rotation: 90 },
+            { variantId: "negfill-120x200", x: 6.6, y: 2.95, rotation: 180 },
+            { variantId: "applebox-half", x: 5.7, y: 4.35, rotation: 0 },
+            { variantId: "flash-head-compact", x: 4.0, y: 0.95, rotation: 90, power: 85 }
           ]
         },
         {
@@ -1845,10 +1892,10 @@
           items: [
             { variantId: "table-120", x: 4.0, y: 3.0, rotation: 0 },
             { variantId: "camera-high", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "cob-led-300", x: 2.15, y: 2.25, rotation: 32 },
-            { variantId: "scrim-100", x: 2.85, y: 2.6, rotation: 24 },
+            { variantId: "cob-led-300", x: 2.15, y: 3.75, rotation: 338, power: 100 },
+            { variantId: "scrim-100", x: 2.85, y: 3.4, rotation: 341 },
             { variantId: "reflector-80", x: 5.35, y: 3.0, rotation: 180 },
-            { variantId: "flag-60x90", x: 6.1, y: 2.45, rotation: 200 },
+            { variantId: "flag-60x90", x: 6.1, y: 2.45, rotation: 165 },
             { variantId: "applebox-quarter", x: 5.7, y: 4.25, rotation: 0 }
           ]
         },
@@ -1861,9 +1908,9 @@
           items: [
             { variantId: "table-160", x: 4.0, y: 3.25, rotation: 0 },
             { variantId: "camera-high", x: 4.0, y: 5.1, rotation: 270 },
-            { variantId: "lantern-90", x: 4.0, y: 1.75, rotation: 90 },
-            { variantId: "foamcore-100x150", x: 5.55, y: 2.95, rotation: 90 },
-            { variantId: "vflat-100x200", x: 2.1, y: 2.95, rotation: 90 },
+            { variantId: "lantern-90", x: 4.0, y: 1.75, rotation: 90, power: 100 },
+            { variantId: "foamcore-100x150", x: 5.55, y: 2.95, rotation: 169 },
+            { variantId: "vflat-100x200", x: 2.1, y: 2.95, rotation: 9 },
             { variantId: "cart-rolling", x: 6.45, y: 4.45, rotation: 0 }
           ]
         },
@@ -1877,9 +1924,40 @@
             { variantId: "table-160", x: 4.0, y: 3.1, rotation: 0 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
             { variantId: "ladder-small", x: 5.95, y: 5.05, rotation: 0 },
-            { variantId: "softbox-rect90x120", x: 2.15, y: 2.2, rotation: 28 },
-            { variantId: "softbox-rect90x120", x: 5.85, y: 2.2, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.35, rotation: 0 }
+            { variantId: "softbox-rect90x120", x: 2.15, y: 4.0, rotation: 334, power: 100 },
+            { variantId: "softbox-rect90x120", x: 5.85, y: 4.0, rotation: 206, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.21, rotation: 310 }
+          ]
+        },
+        {
+          id: "dark-field-glass",
+          name: "Verre fond noir",
+          summary: "Deux strips derrière le verre et drapeaux noirs : contours lumineux sur fond noir.",
+          floorId: "black",
+          backdropId: "black",
+          items: [
+            { variantId: "table-120", x: 4.0, y: 3.0, rotation: 0 },
+            { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
+            { variantId: "strip-30x120", x: 3.45, y: 2.05, rotation: 60, power: 100 },
+            { variantId: "strip-30x120", x: 4.55, y: 2.05, rotation: 120, power: 100 },
+            { variantId: "flag-60x90", x: 3.13, y: 3.5, rotation: 330 },
+            { variantId: "flag-60x90", x: 4.87, y: 3.5, rotation: 210 }
+          ]
+        },
+        {
+          id: "ecommerce-white-background",
+          name: "Packshot fond blanc e-commerce",
+          summary: "Deux rectas à 45°, deux lumières de fond pour un blanc pur, rebond devant la table.",
+          floorId: "white",
+          backdropId: "super-white",
+          items: [
+            { variantId: "table-120", x: 4.0, y: 3.0, rotation: 0 },
+            { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
+            { variantId: "softbox-rect60x90", x: 2.94, y: 4.06, rotation: 315, power: 100 },
+            { variantId: "softbox-rect60x90", x: 5.06, y: 4.06, rotation: 225, power: 70 },
+            { variantId: "flash-background", x: 3.0, y: 1.6, rotation: 327, power: 100 },
+            { variantId: "flash-background", x: 5.0, y: 1.6, rotation: 213, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.11, rotation: 310 }
           ]
         }
       ]
@@ -1898,11 +1976,11 @@
           items: [
             { variantId: "subject-couple", x: 4.0, y: 3.2, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.3, y: 2.1, rotation: 28 },
-            { variantId: "led-panel-1x2", x: 5.85, y: 2.4, rotation: 150 },
-            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 90 },
-            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 90 },
-            { variantId: "bench-120", x: 4.0, y: 3.85, rotation: 0 }
+            { variantId: "softbox-parabolic150", x: 2.3, y: 4.3, rotation: 327, power: 100 },
+            { variantId: "led-panel-1x2", x: 5.85, y: 4.0, rotation: 203, power: 40 },
+            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 6 },
+            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 174 },
+            { variantId: "bench-120", x: 4.0, y: 3.2, rotation: 0 }
           ]
         },
         {
@@ -1916,9 +1994,9 @@
             { variantId: "subject-child", x: 4.75, y: 3.25, rotation: 270 },
             { variantId: "subject-child", x: 5.35, y: 3.25, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.15, y: 2.1, rotation: 28 },
-            { variantId: "reflector-panel", x: 5.85, y: 3.65, rotation: 180 },
-            { variantId: "bench-120", x: 4.25, y: 3.95, rotation: 0 }
+            { variantId: "softbox-parabolic150", x: 2.15, y: 4.3, rotation: 317, power: 100 },
+            { variantId: "reflector-panel", x: 5.6, y: 4.25, rotation: 218 },
+            { variantId: "bench-120", x: 3.35, y: 3.2, rotation: 0 }
           ]
         },
         {
@@ -1931,10 +2009,9 @@
             { variantId: "subject-couple", x: 3.55, y: 3.15, rotation: 270 },
             { variantId: "subject-adult", x: 5.25, y: 3.15, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.1, y: 2.2, rotation: 28 },
-            { variantId: "softbox-rect90x120", x: 5.95, y: 2.25, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.4, rotation: 0 },
-            { variantId: "bench-120", x: 4.2, y: 3.95, rotation: 0 }
+            { variantId: "softbox-rect90x120", x: 2.1, y: 4.1, rotation: 327, power: 100 },
+            { variantId: "softbox-rect90x120", x: 5.95, y: 4.05, rotation: 201, power: 70 },
+            { variantId: "reflector-panel", x: 2.62, y: 4.26, rotation: 310 }
           ]
         },
         {
@@ -1946,11 +2023,45 @@
           items: [
             { variantId: "subject-child", x: 3.55, y: 3.15, rotation: 270 },
             { variantId: "subject-child", x: 4.55, y: 3.2, rotation: 270 },
-            { variantId: "cube-50", x: 3.1, y: 3.65, rotation: 0 },
-            { variantId: "cube-50", x: 5.05, y: 3.7, rotation: 0 },
+            { variantId: "cube-50", x: 2.85, y: 3.2, rotation: 0 },
+            { variantId: "cube-50", x: 5.25, y: 3.25, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "umbrella-shoot-105", x: 2.2, y: 2.25, rotation: 34 },
-            { variantId: "umbrella-shoot-105", x: 5.8, y: 2.25, rotation: 146 }
+            { variantId: "umbrella-shoot-105", x: 2.2, y: 4.05, rotation: 326, power: 100 },
+            { variantId: "umbrella-shoot-105", x: 5.8, y: 4.05, rotation: 202, power: 70 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "budget",
+      label: "Petit budget",
+      description: "Une seule lumière ou ce que vous avez déjà : flash cobra, fenêtre, plaque blanche.",
+      presets: [
+        {
+          id: "speedlight-bounce-one",
+          name: "Un cobra en rebond",
+          summary: "Un flash cobra renvoyé sur un panneau mousse, une plaque blanche en appoint : grande source douce pour presque rien.",
+          floorId: "white",
+          backdropId: "light-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "foamcore-100x150", x: 2.6, y: 4.0, rotation: 327 },
+            { variantId: "speedlight", x: 3.55, y: 4.6, rotation: 212, power: 100 },
+            { variantId: "obj-board-white", x: 4.77, y: 3.31, rotation: 195 }
+          ]
+        },
+        {
+          id: "home-window-board",
+          name: "Fenêtre et plaque blanche",
+          summary: "La lumière d'une fenêtre, une plaque blanche pour déboucher, un drap pour l'adoucir.",
+          floorId: "cream",
+          backdropId: "cream",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "obj-window", x: 2.65, y: 3.46, rotation: 345, power: 100 },
+            { variantId: "obj-board-white", x: 4.74, y: 3.23, rotation: 190 }
           ]
         }
       ]
@@ -1963,17 +2074,16 @@
         {
           id: "boudoir-window-soft",
           name: "Boudoir fenêtre douce",
-          summary: "Grande diffusion latérale, sofa et retour naturel type hôtel.",
+          summary: "Grande fenêtre latérale, canapé et V-flat de retour, ambiance chambre d'hôtel.",
           floorId: "cream",
           backdropId: "ivory",
           items: [
             { variantId: "sofa-180", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "subject-adult", x: 4.0, y: 3.15, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.55, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "diffusion-200x200", x: 2.05, y: 2.45, rotation: 90 },
-            { variantId: "cob-led-600", x: 1.15, y: 2.45, rotation: 28 },
-            { variantId: "vflat-120x240", x: 6.1, y: 2.9, rotation: 90 },
-            { variantId: "ottoman-80", x: 5.45, y: 4.15, rotation: 0 }
+            { variantId: "vflat-120x240", x: 6.1, y: 2.9, rotation: 163 },
+            { variantId: "ottoman-80", x: 5.45, y: 4.15, rotation: 0 },
+            { variantId: "obj-window", x: 2.05, y: 4.1, rotation: 344, power: 100 }
           ]
         },
         {
@@ -1984,11 +2094,11 @@
           backdropId: "cocoa",
           items: [
             { variantId: "armchair-90", x: 4.0, y: 3.45, rotation: 0 },
-            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.45, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "umbrella-silver-150", x: 2.15, y: 2.15, rotation: 28 },
-            { variantId: "negfill-120x200", x: 6.45, y: 3.0, rotation: 90 },
-            { variantId: "tube-120", x: 6.15, y: 1.9, rotation: 180 }
+            { variantId: "umbrella-silver-150", x: 2.15, y: 4.75, rotation: 325, power: 100 },
+            { variantId: "negfill-120x200", x: 6.45, y: 3.0, rotation: 170 },
+            { variantId: "tube-120", x: 6.15, y: 1.9, rotation: 144, power: 70 }
           ]
         },
         {
@@ -1999,10 +2109,10 @@
           backdropId: "blush",
           items: [
             { variantId: "sofa-180", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "subject-adult", x: 3.75, y: 3.15, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.55, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "lantern-90", x: 4.0, y: 1.7, rotation: 90 },
-            { variantId: "strip-30x120", x: 6.0, y: 2.4, rotation: 168 },
+            { variantId: "lantern-90", x: 4.0, y: 5.4, rotation: 270, power: 100 },
+            { variantId: "strip-30x120", x: 6.0, y: 4.7, rotation: 210, power: 40 },
             { variantId: "reflector-panel", x: 2.35, y: 3.55, rotation: 0 },
             { variantId: "ottoman-80", x: 5.2, y: 4.25, rotation: 0 }
           ]
@@ -2015,10 +2125,10 @@
           backdropId: "dusty-rose",
           items: [
             { variantId: "armchair-90", x: 4.0, y: 3.4, rotation: 0 },
-            { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.4, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.2, y: 2.1, rotation: 30 },
-            { variantId: "strip-40x140", x: 5.95, y: 3.35, rotation: 176 },
+            { variantId: "softbox-parabolic150", x: 2.2, y: 4.7, rotation: 324, power: 100 },
+            { variantId: "strip-40x140", x: 5.95, y: 3.45, rotation: 181, power: 60 },
             { variantId: "mirror-standing", x: 6.45, y: 2.9, rotation: 270 }
           ]
         }
@@ -2030,20 +2140,6 @@
       description: "Setups sensuels, low key ou graphiques, sans surcharge de scène.",
       presets: [
         {
-          id: "erotique-silhouette-burgundy",
-          name: "Érotique silhouette bordeaux",
-          summary: "Deux strips de contour et fond bordeaux pour lignes plus denses.",
-          floorId: "charcoal",
-          backdropId: "burgundy",
-          items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
-            { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "strip-40x140", x: 2.1, y: 2.95, rotation: 10 },
-            { variantId: "strip-40x140", x: 5.9, y: 2.95, rotation: 170 },
-            { variantId: "projector-36", x: 4.0, y: 1.65, rotation: 90 }
-          ]
-        },
-        {
           id: "erotique-projector-shadow",
           name: "Érotique shadow projector",
           summary: "Projecteur optique, rim Fresnel et neg fill très contrôle.",
@@ -2052,9 +2148,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "projector-19", x: 2.25, y: 2.15, rotation: 28 },
-            { variantId: "fresnel-650", x: 6.15, y: 2.2, rotation: 150 },
-            { variantId: "negfill-120x200", x: 6.55, y: 3.3, rotation: 90 }
+            { variantId: "projector-19", x: 2.25, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "fresnel-650", x: 6.15, y: 2.2, rotation: 158, power: 70 },
+            { variantId: "negfill-120x200", x: 6.55, y: 3.3, rotation: 186 }
           ]
         },
         {
@@ -2066,9 +2162,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "tube-240", x: 2.05, y: 2.9, rotation: 6 },
-            { variantId: "tube-240", x: 5.95, y: 2.9, rotation: 174 },
-            { variantId: "cob-led-300", x: 4.0, y: 1.95, rotation: 90 }
+            { variantId: "tube-240", x: 2.05, y: 2.9, rotation: 4, power: 60 },
+            { variantId: "tube-240", x: 5.95, y: 2.9, rotation: 176, power: 60 },
+            { variantId: "cob-led-300", x: 4.0, y: 4.15, rotation: 270, power: 40 }
           ]
         },
         {
@@ -2079,11 +2175,11 @@
           backdropId: "brick",
           items: [
             { variantId: "sofa-180", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "subject-adult", x: 4.1, y: 3.15, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.55, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "umbrella-silver-150", x: 2.15, y: 2.1, rotation: 28 },
-            { variantId: "strip-30x120", x: 5.95, y: 3.15, rotation: 176 },
-            { variantId: "reflector-panel", x: 2.55, y: 4.05, rotation: 340 }
+            { variantId: "umbrella-silver-150", x: 2.15, y: 5.0, rotation: 322, power: 100 },
+            { variantId: "strip-30x120", x: 5.95, y: 3.1, rotation: 167, power: 70 },
+            { variantId: "reflector-panel", x: 2.55, y: 4.05, rotation: 341 }
           ]
         }
       ]
@@ -2102,23 +2198,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "fresnel-650", x: 2.25, y: 2.15, rotation: 30 },
-            { variantId: "reflector-80", x: 5.35, y: 3.45, rotation: 210 },
-            { variantId: "flag-90x120", x: 6.25, y: 2.85, rotation: 90 }
-          ]
-        },
-        {
-          id: "nu-high-key-classic",
-          name: "Nu high key classique",
-          summary: "Double grande recta et rebond frontal pour rendu propre et doux.",
-          floorId: "white",
-          backdropId: "super-white",
-          items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.2, rotation: 270 },
-            { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.1, y: 2.25, rotation: 28 },
-            { variantId: "softbox-rect90x120", x: 5.9, y: 2.25, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.45, rotation: 0 }
+            { variantId: "fresnel-650", x: 2.25, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "reflector-80", x: 5.35, y: 3.45, rotation: 197 },
+            { variantId: "flag-90x120", x: 6.25, y: 2.85, rotation: 175 }
           ]
         },
         {
@@ -2130,9 +2212,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "strip-40x140", x: 2.15, y: 2.45, rotation: 24 },
-            { variantId: "strip-40x140", x: 5.85, y: 2.45, rotation: 156 },
-            { variantId: "negfill-120x200", x: 4.0, y: 4.15, rotation: 0 }
+            { variantId: "strip-40x140", x: 2.15, y: 2.45, rotation: 18, power: 70 },
+            { variantId: "strip-40x140", x: 5.85, y: 2.45, rotation: 162, power: 70 },
+            { variantId: "negfill-120x200", x: 2.95, y: 4.0, rotation: 318 }
           ]
         },
         {
@@ -2144,9 +2226,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "projector-36", x: 2.2, y: 2.15, rotation: 28 },
-            { variantId: "vflat-100x200", x: 6.1, y: 2.95, rotation: 90 },
-            { variantId: "foamcore-100x150", x: 5.2, y: 4.1, rotation: 0 }
+            { variantId: "projector-36", x: 2.2, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "vflat-100x200", x: 6.1, y: 2.95, rotation: 177 },
+            { variantId: "foamcore-100x150", x: 5.2, y: 4.1, rotation: 221 }
           ]
         }
       ]
@@ -2163,11 +2245,12 @@
           floorId: "sand",
           backdropId: "steel",
           items: [
-            { variantId: "armchair-90", x: 4.0, y: 3.2, rotation: 270 },
+            { variantId: "armchair-90", x: 4.0, y: 3.2, rotation: 0 },
+            { variantId: "subject-adult", x: 4.0, y: 3.2, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.45, y: 2.35, rotation: 32 },
-            { variantId: "led-panel-1x1", x: 5.55, y: 2.7, rotation: 150 },
-            { variantId: "tube-120", x: 6.35, y: 1.95, rotation: 180 },
+            { variantId: "led-panel-1x2", x: 2.45, y: 4.05, rotation: 331, power: 100 },
+            { variantId: "led-panel-1x1", x: 5.55, y: 3.7, rotation: 198, power: 40 },
+            { variantId: "tube-120", x: 6.35, y: 1.95, rotation: 152, power: 70 },
             { variantId: "monitor-station", x: 5.7, y: 4.6, rotation: 0 }
           ]
         },
@@ -2179,12 +2262,12 @@
           backdropId: "teal",
           items: [
             { variantId: "desk-140", x: 4.0, y: 3.45, rotation: 0 },
-            { variantId: "chair-standard", x: 4.0, y: 3.95, rotation: 0 },
+            { variantId: "chair-standard", x: 4.0, y: 3.05, rotation: 0 },
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.35, y: 2.3, rotation: 30 },
-            { variantId: "led-panel-1x1", x: 5.75, y: 2.55, rotation: 152 },
-            { variantId: "tube-120", x: 6.2, y: 1.95, rotation: 180 },
+            { variantId: "led-panel-1x2", x: 2.35, y: 3.8, rotation: 336, power: 100 },
+            { variantId: "led-panel-1x1", x: 5.75, y: 3.55, rotation: 196, power: 40 },
+            { variantId: "tube-120", x: 6.2, y: 1.95, rotation: 153, power: 70 },
             { variantId: "monitor-station", x: 5.95, y: 4.55, rotation: 0 },
             { variantId: "dimmer-desk", x: 6.55, y: 4.65, rotation: 0 }
           ]
@@ -2198,10 +2281,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "cob-led-600", x: 2.35, y: 2.2, rotation: 30 },
-            { variantId: "cob-led-300", x: 5.65, y: 2.45, rotation: 152 },
-            { variantId: "led-panel-1x2", x: 1.55, y: 1.85, rotation: 45 },
-            { variantId: "led-panel-1x2", x: 6.45, y: 1.85, rotation: 135 }
+            { variantId: "cob-led-600", x: 2.35, y: 4.0, rotation: 331, power: 100 },
+            { variantId: "cob-led-300", x: 5.65, y: 3.75, rotation: 202, power: 70 },
+            { variantId: "led-panel-1x2", x: 1.55, y: 1.85, rotation: 307, power: 85 },
+            { variantId: "led-panel-1x2", x: 6.45, y: 1.85, rotation: 233, power: 85 }
           ]
         },
         {
@@ -2212,11 +2295,11 @@
           backdropId: "steel",
           items: [
             { variantId: "desk-140", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "stool-high", x: 4.0, y: 4.0, rotation: 0 },
+            { variantId: "stool-high", x: 4.0, y: 3.05, rotation: 0 },
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "lantern-90", x: 4.0, y: 1.65, rotation: 90 },
-            { variantId: "tube-120", x: 6.2, y: 2.1, rotation: 180 },
+            { variantId: "lantern-90", x: 4.0, y: 4.45, rotation: 270, power: 100 },
+            { variantId: "tube-120", x: 6.2, y: 2.1, rotation: 157, power: 70 },
             { variantId: "monitor-station", x: 5.95, y: 4.55, rotation: 0 }
           ]
         },
@@ -2229,11 +2312,25 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "tube-240", x: 2.15, y: 2.8, rotation: 14 },
-            { variantId: "tube-240", x: 5.85, y: 2.8, rotation: 166 },
-            { variantId: "led-panel-1x2", x: 4.0, y: 1.95, rotation: 90 },
+            { variantId: "tube-240", x: 2.15, y: 2.8, rotation: 8, power: 60 },
+            { variantId: "tube-240", x: 5.85, y: 2.8, rotation: 172, power: 60 },
+            { variantId: "led-panel-1x2", x: 4.0, y: 4.15, rotation: 270, power: 100 },
             { variantId: "cart-rolling", x: 6.35, y: 4.45, rotation: 0 },
             { variantId: "monitor-station", x: 5.65, y: 4.65, rotation: 0 }
+          ]
+        },
+        {
+          id: "video-tungsten-warm",
+          name: "Vidéo tungstène chaud",
+          summary: "Mandarine 800 W en clé, petit panneau LED en appoint, tube de séparation : lumière chaude et continue.",
+          floorId: "charcoal",
+          backdropId: "mocha",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
+            { variantId: "tungsten-800", x: 2.84, y: 4.48, rotation: 310, power: 100 },
+            { variantId: "led-panel-1x1", x: 5.23, y: 4.13, rotation: 220, power: 40 },
+            { variantId: "tube-120", x: 4.8, y: 1.71, rotation: 120, power: 70 }
           ]
         }
       ]
@@ -2252,10 +2349,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "projector-19", x: 2.2, y: 2.15, rotation: 28 },
-            { variantId: "fresnel-650", x: 5.95, y: 2.15, rotation: 152 },
-            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 90 },
-            { variantId: "cutter-45x120", x: 6.45, y: 3.1, rotation: 90 }
+            { variantId: "projector-19", x: 2.2, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "fresnel-650", x: 5.95, y: 2.15, rotation: 155, power: 70 },
+            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 3 },
+            { variantId: "cutter-45x120", x: 6.45, y: 3.1, rotation: 181 }
           ]
         },
         {
@@ -2268,8 +2365,8 @@
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
             { variantId: "mirror-standing", x: 5.85, y: 3.0, rotation: 270 },
-            { variantId: "tube-240", x: 2.1, y: 2.95, rotation: 8 },
-            { variantId: "tube-240", x: 5.95, y: 1.95, rotation: 180 }
+            { variantId: "tube-240", x: 2.1, y: 3.6, rotation: 344, power: 100 },
+            { variantId: "tube-240", x: 5.95, y: 1.95, rotation: 151, power: 70 }
           ]
         },
         {
@@ -2281,9 +2378,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.1, rotation: 270 },
-            { variantId: "softbox-octa120", x: 2.35, y: 2.2, rotation: 28 },
-            { variantId: "led-panel-1x2", x: 6.15, y: 1.9, rotation: 160 },
-            { variantId: "led-panel-1x2", x: 1.85, y: 1.9, rotation: 20 }
+            { variantId: "softbox-octa120", x: 2.35, y: 3.9, rotation: 333, power: 100 },
+            { variantId: "led-panel-1x2", x: 6.15, y: 1.9, rotation: 152, power: 70 },
+            { variantId: "led-panel-1x2", x: 1.85, y: 1.9, rotation: 28, power: 70 }
           ]
         },
         {
@@ -2295,10 +2392,38 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "fresnel-200", x: 2.2, y: 2.15, rotation: 28 },
-            { variantId: "cutter-45x120", x: 2.9, y: 2.55, rotation: 30 },
-            { variantId: "vflat-120x240", x: 6.1, y: 2.95, rotation: 90 },
-            { variantId: "foamcore-100x150", x: 5.1, y: 4.15, rotation: 0 }
+            { variantId: "fresnel-200", x: 2.2, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "cutter-45x120", x: 3.03, y: 3.82, rotation: 322 },
+            { variantId: "vflat-120x240", x: 6.1, y: 2.95, rotation: 177 },
+            { variantId: "foamcore-100x150", x: 5.1, y: 4.15, rotation: 225 }
+          ]
+        },
+        {
+          id: "teal-orange-gels",
+          name: "Teal et orange",
+          summary: "Clé à la gélatine orange, contre et fond à la gélatine cyan : contraste de couleurs façon cinéma.",
+          floorId: "charcoal",
+          backdropId: "charcoal",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "flash-gel-orange", x: 2.94, y: 4.16, rotation: 315, power: 100 },
+            { variantId: "flash-gel-teal", x: 5.03, y: 1.87, rotation: 130, power: 80 },
+            { variantId: "flash-gel-teal", x: 3.52, y: 1.78, rotation: 288, power: 90 }
+          ]
+        },
+        {
+          id: "grid-hair-snoot-accent",
+          name: "Grille cheveux et snoot",
+          summary: "Octa principale, grille de cheveux en contre haut, snoot pour un rond de lumière sur le fond.",
+          floorId: "neutral-gray",
+          backdropId: "dark-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-octa90", x: 3.04, y: 4.25, rotation: 310, power: 100 },
+            { variantId: "flash-grid-20", x: 3.79, y: 1.92, rotation: 80, power: 70 },
+            { variantId: "flash-snoot", x: 4.55, y: 1.6, rotation: 263, power: 80 }
           ]
         }
       ]

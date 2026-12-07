@@ -136,6 +136,9 @@
     const match = /(\d+)x(\d+)/.exec(source.variantId);
     if (match) return [Number(match[1]) / 100, Number(match[2]) / 100];
     if (source.variantId === "obj-card-black") return [0.7, 0.5];
+    if (source.variantId === "reflector-80") return [0.8, 0.8];
+    if (source.variantId === "reflector-110") return [1.1, 1.1];
+    if (source.variantId === "reflector-panel") return [1.2, 1.8];
     if (source.variantId === "obj-board-white") return [1, 1];
     if (source.variantId === "obj-sheet") return [1.5, 1.8];
     const w = Math.max(source.width || 0.6, source.depth || 0.6);
@@ -199,13 +202,37 @@
       const id = item.variantId;
       if (item.emitter) {
         const size = sourceSizeOf(item);
-        const z = emitterHeight(item, size);
+        let z = emitterHeight(item, size);
+      // Comme sur un vrai plateau, une source qui éclaire le sujet est montée au-dessus des yeux
+      // (environ 20° au-dessus de l'horizontale), sauf les sources posées (fenêtre, lampe, tubes, ring, fond).
+      const fixedHeight = id === "flash-background" || id === "obj-window" || id === "obj-lamp" || item.kind === "tube" || item.kind === "ringlight";
+      if (!fixedHeight && !subject.virtual) {
+        const horizontal = Math.hypot(subject.x - item.x, subject.y - item.y);
+        z = Math.min(2.45, Math.max(z, subject.faceZ + 0.36 * horizontal));
+      }
         const dir = direction(item.rotation || 0);
         // Visée : dans la direction du plan, vers la hauteur du visage à la distance du sujet.
-        const along = Math.max(0.6, (subject.x - item.x) * dir[0] + (subject.y - item.y) * dir[1]);
+        let along = Math.max(0.6, (subject.x - item.x) * dir[0] + (subject.y - item.y) * dir[1]);
+      let aimZ = subject.faceZ;
+      // Source tournée vers un panneau de rebond plutôt que vers le sujet : on vise le centre du panneau.
+      const toSubject = Math.atan2(subject.y - item.y, subject.x - item.x);
+      const offSubject = Math.abs(Math.atan2(Math.sin(toSubject - (item.rotation || 0) * DEG), Math.cos(toSubject - (item.rotation || 0) * DEG)));
+      if (offSubject > Math.PI / 4) {
+        scene.items.forEach(function (other) {
+          if (BOUNCE[other.variantId] === undefined) return;
+          const ox = other.x - item.x;
+          const oy = other.y - item.y;
+          const dist = Math.hypot(ox, oy);
+          const off = Math.abs(Math.atan2(Math.sin(Math.atan2(oy, ox) - (item.rotation || 0) * DEG), Math.cos(Math.atan2(oy, ox) - (item.rotation || 0) * DEG)));
+          if (off < Math.PI / 6 && dist < 3) {
+            along = dist;
+            aimZ = panelCenterHeight(other, panelSize(other)[1]);
+          }
+        });
+      }
         const aim = id === "flash-background"
           ? aimAt(item.x, item.y, z, item.x + dir[0] * 1.5, item.y + dir[1] * 1.5, 1.2)
-          : aimAt(item.x, item.y, z, item.x + dir[0] * along, item.y + dir[1] * along, subject.faceZ);
+          : aimAt(item.x, item.y, z, item.x + dir[0] * along, item.y + dir[1] * along, aimZ);
         const beam = beamOf(id, item.kind);
         lights.push({
           id: item.id, variantId: id, kind: item.kind, x: item.x, y: item.y, z: z, aim: aim,
@@ -273,7 +300,7 @@
         x: panel.item.x, y: panel.item.y, z: Math.max(0.5, Math.min(1.45, panel.z)),
         aim: aimAt(panel.item.x, panel.item.y, panel.z, subject.x, subject.y, subject.faceZ),
         angle: 80, penumbra: 1, size: Math.max(panel.width, panel.height), color: color,
-        intensity: total * panel.albedo * area / Math.PI * 1.5, visible: false, bounce: true
+        intensity: total * panel.albedo * area / Math.PI * 2.5, visible: false, bounce: true
       });
     });
 

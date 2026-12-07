@@ -7,6 +7,37 @@
   "languages": {
     "fr": [
       {
+        "id": "classics",
+        "label": "Schémas classiques",
+        "description": "Les schémas de base du portrait : Rembrandt, papillon, loop et split.",
+        "presets": [
+          {
+            "id": "rembrandt-classic",
+            "name": "Rembrandt classique",
+            "summary": "Lumière haute à 55°, neg fill opposé : triangle de lumière sur la joue côté ombre.",
+            "count": 4
+          },
+          {
+            "id": "butterfly-paramount",
+            "name": "Papillon (Paramount)",
+            "summary": "Beauty dish haut dans l'axe, réflecteur sous le visage : ombre en papillon sous le nez.",
+            "count": 4
+          },
+          {
+            "id": "loop-portrait",
+            "name": "Loop portrait",
+            "summary": "Octa à 35° un peu au-dessus des yeux : petite boucle d'ombre du nez, réflecteur opposé.",
+            "count": 4
+          },
+          {
+            "id": "split-light",
+            "name": "Split lumière latérale",
+            "summary": "Source à 90° et neg fill opposé : une moitié du visage dans la lumière, l'autre dans l'ombre.",
+            "count": 4
+          }
+        ]
+      },
+      {
         "id": "portrait",
         "label": "Portrait",
         "description": "Headshots, book comédien et portraits éditoriaux polyvalents.",
@@ -74,12 +105,6 @@
         "description": "Portrait business, dirigeant et communication d'entreprise.",
         "presets": [
           {
-            "id": "corporate-gray-clean",
-            "name": "Corporate gris propre",
-            "summary": "Recta clé, rebond doux et tether pour flux rapide.",
-            "count": 6
-          },
-          {
             "id": "executive-desk",
             "name": "Portrait dirigeant bureau",
             "summary": "Bureau hero, LED clé et fond structuré vidéo corporate.",
@@ -125,8 +150,8 @@
           {
             "id": "highkey-umbrellas",
             "name": "High key umbrellas",
-            "summary": "Double parapluie profond, rebond frontal et V-flats pour le blanc.",
-            "count": 7
+            "summary": "Double parapluie profond, deux lumières de fond pour le blanc, rebond frontal et V-flats.",
+            "count": 9
           }
         ]
       },
@@ -138,14 +163,14 @@
           {
             "id": "packshot-tabletop",
             "name": "Packshot table-top",
-            "summary": "Table produit, deux rectas, diffusion frontale et rebonds.",
+            "summary": "Table produit, deux rectas à 45°, fond éclairé et rebond frontal.",
             "count": 7
           },
           {
             "id": "bottle-specular",
             "name": "Bouteille spéculaire",
-            "summary": "Deux strips, grande diffusion frontale et coupe noire latérale.",
-            "count": 7
+            "summary": "Deux strips de contour, diffusion rétroéclairée derrière la bouteille et coupe noire latérale.",
+            "count": 8
           },
           {
             "id": "jewelry-scrim",
@@ -164,6 +189,18 @@
             "name": "Flatlay vêtement",
             "summary": "Caméra haute, double grande recta et échelle de prise de vue.",
             "count": 6
+          },
+          {
+            "id": "dark-field-glass",
+            "name": "Verre fond noir",
+            "summary": "Deux strips derrière le verre et drapeaux noirs : contours lumineux sur fond noir.",
+            "count": 6
+          },
+          {
+            "id": "ecommerce-white-background",
+            "name": "Packshot fond blanc e-commerce",
+            "summary": "Deux rectas à 45°, deux lumières de fond pour un blanc pur, rebond devant la table.",
+            "count": 7
           }
         ]
       },
@@ -188,13 +225,32 @@
             "id": "trio-corporate",
             "name": "Trio corporate",
             "summary": "Double recta propre pour équipe ou associés.",
-            "count": 7
+            "count": 6
           },
           {
             "id": "kids-playful",
             "name": "Kids playful",
             "summary": "Double parapluie doux, cubes et fond plus vivant.",
             "count": 7
+          }
+        ]
+      },
+      {
+        "id": "budget",
+        "label": "Petit budget",
+        "description": "Une seule lumière ou ce que vous avez déjà : flash cobra, fenêtre, plaque blanche.",
+        "presets": [
+          {
+            "id": "speedlight-bounce-one",
+            "name": "Un cobra en rebond",
+            "summary": "Un flash cobra renvoyé sur un panneau mousse, une plaque blanche en appoint : grande source douce pour presque rien.",
+            "count": 5
+          },
+          {
+            "id": "home-window-board",
+            "name": "Fenêtre et plaque blanche",
+            "summary": "La lumière d'une fenêtre, une plaque blanche pour déboucher, un drap pour l'adoucir.",
+            "count": 4
           }
         ]
       },
@@ -206,8 +262,8 @@
           {
             "id": "boudoir-window-soft",
             "name": "Boudoir fenêtre douce",
-            "summary": "Grande diffusion latérale, sofa et retour naturel type hôtel.",
-            "count": 7
+            "summary": "Grande fenêtre latérale, canapé et V-flat de retour, ambiance chambre d'hôtel.",
+            "count": 6
           },
           {
             "id": "boudoir-armchair-lowkey",
@@ -234,12 +290,6 @@
         "label": "Érotique",
         "description": "Setups sensuels, low key ou graphiques, sans surcharge de scène.",
         "presets": [
-          {
-            "id": "erotique-silhouette-burgundy",
-            "name": "Érotique silhouette bordeaux",
-            "summary": "Deux strips de contour et fond bordeaux pour lignes plus denses.",
-            "count": 5
-          },
           {
             "id": "erotique-projector-shadow",
             "name": "Érotique shadow projector",
@@ -272,12 +322,6 @@
             "count": 5
           },
           {
-            "id": "nu-high-key-classic",
-            "name": "Nu high key classique",
-            "summary": "Double grande recta et rebond frontal pour rendu propre et doux.",
-            "count": 5
-          },
-          {
             "id": "nu-outline-backlight",
             "name": "Nu outline backlight",
             "summary": "Deux bandes arrière et neg fill frontal pour contour pur.",
@@ -300,7 +344,7 @@
             "id": "interview-led",
             "name": "Interview LED 2 points",
             "summary": "Panneau clé, panneau fill, tube de séparation et fauteuil.",
-            "count": 6
+            "count": 7
           },
           {
             "id": "podcast-desk",
@@ -325,6 +369,12 @@
             "name": "Fashion BTS vidéo",
             "summary": "Tubes longs, panneau central et chariot de plateau pour BTS.",
             "count": 7
+          },
+          {
+            "id": "video-tungsten-warm",
+            "name": "Vidéo tungstène chaud",
+            "summary": "Mandarine 800 W en clé, petit panneau LED en appoint, tube de séparation : lumière chaude et continue.",
+            "count": 5
           }
         ]
       },
@@ -356,11 +406,54 @@
             "name": "Shadow play",
             "summary": "Fresnel, cutter et V-flat pour ombres nettes et graphiques.",
             "count": 6
+          },
+          {
+            "id": "teal-orange-gels",
+            "name": "Teal et orange",
+            "summary": "Clé à la gélatine orange, contre et fond à la gélatine cyan : contraste de couleurs façon cinéma.",
+            "count": 5
+          },
+          {
+            "id": "grid-hair-snoot-accent",
+            "name": "Grille cheveux et snoot",
+            "summary": "Octa principale, grille de cheveux en contre haut, snoot pour un rond de lumière sur le fond.",
+            "count": 5
           }
         ]
       }
     ],
     "en": [
+      {
+        "id": "classics",
+        "label": "Classic patterns",
+        "description": "The core portrait patterns: Rembrandt, butterfly, loop and split.",
+        "presets": [
+          {
+            "id": "rembrandt-classic",
+            "name": "Rembrandt Classic",
+            "summary": "Camera Standard tripod, Softbox Recta 60 x 90, & Negative fill 120 x 200",
+            "count": 4
+          },
+          {
+            "id": "butterfly-paramount",
+            "name": "Butterfly Paramount",
+            "summary": "Camera Standard tripod, Beauty dish 55 cm, & Reflector 110 cm",
+            "count": 4
+          },
+          {
+            "id": "loop-portrait",
+            "name": "Loop Portrait",
+            "summary": "Camera Standard tripod, Softbox Octa 90, & Reflector 110 cm",
+            "count": 4
+          },
+          {
+            "id": "split-light",
+            "name": "Split Light",
+            "summary": "Camera Standard tripod, Softbox Recta 60 x 90, & Negative fill 120 x 200",
+            "count": 4
+          }
+        ]
+      },
       {
         "id": "portrait",
         "label": "Portrait",
@@ -406,13 +499,13 @@
           {
             "id": "beauty-ring-clean",
             "name": "Beauty Ring Clean",
-            "summary": "Camera Standard tripod, Ring light 45 cm, Flag 60 x 90, & Panel reflector 120 x 180",
+            "summary": "Camera Standard tripod, Ring light 45 cm, Flag 60 x 90, & Reflector 110 cm",
             "count": 6
           },
           {
             "id": "beauty-gloss-strips",
             "name": "Beauty Glossy Strips",
-            "summary": "Camera Standard tripod, Beauty dish 55 cm, Striplight 30 x 120, & Panel reflector 120 x 180",
+            "summary": "Camera Standard tripod, Beauty dish 55 cm, Striplight 30 x 120, & Reflector 110 cm",
             "count": 6
           },
           {
@@ -428,12 +521,6 @@
         "label": "Corporate",
         "description": "Business portraits, executives and brand communication.",
         "presets": [
-          {
-            "id": "corporate-gray-clean",
-            "name": "Corporate Gray Clean",
-            "summary": "Camera Standard tripod, Softbox Recta 90 x 120, Reflector 110 cm, & Flag 60 x 90 +1",
-            "count": 6
-          },
           {
             "id": "executive-desk",
             "name": "Executive Desk",
@@ -480,8 +567,8 @@
           {
             "id": "highkey-umbrellas",
             "name": "High-key Umbrellas",
-            "summary": "Camera High tripod, Deep umbrella 135 cm, Panel reflector 120 x 180, & V-flat 120 x 240",
-            "count": 7
+            "summary": "Camera High tripod, Deep umbrella 135 cm, Panel reflector 120 x 180, & V-flat 120 x 240 +1",
+            "count": 9
           }
         ]
       },
@@ -493,14 +580,14 @@
           {
             "id": "packshot-tabletop",
             "name": "Packshot Tabletop",
-            "summary": "Table 120 x 70, Camera Standard tripod, Softbox Recta 60 x 90, & Diffusion frame 100 x 150 +2",
+            "summary": "Table 120 x 70, Camera Standard tripod, Softbox Recta 60 x 90, & Panel reflector 120 x 180 +2",
             "count": 7
           },
           {
             "id": "bottle-specular",
             "name": "Bottle Specular",
-            "summary": "Table 120 x 70, Camera Standard tripod, Striplight 30 x 120, & Diffusion frame 200 x 200 +2",
-            "count": 7
+            "summary": "Table 120 x 70, Camera Standard tripod, Striplight 30 x 120, & Diffusion frame 200 x 200 +3",
+            "count": 8
           },
           {
             "id": "jewelry-scrim",
@@ -519,6 +606,18 @@
             "name": "Flat lay Clothing",
             "summary": "Table 160 x 80, Camera High tripod, Step ladder Small, & Softbox Recta 90 x 120 +1",
             "count": 6
+          },
+          {
+            "id": "dark-field-glass",
+            "name": "Dark Field Glass",
+            "summary": "Table 120 x 70, Camera Standard tripod, Striplight 30 x 120, & Flag 60 x 90",
+            "count": 6
+          },
+          {
+            "id": "ecommerce-white-background",
+            "name": "E-commerce White Background",
+            "summary": "Table 120 x 70, Camera Standard tripod, Softbox Recta 60 x 90, & Background reflector Wide bowl +1",
+            "count": 7
           }
         ]
       },
@@ -542,14 +641,33 @@
           {
             "id": "trio-corporate",
             "name": "Trio Corporate",
-            "summary": "Camera High tripod, Softbox Recta 90 x 120, Panel reflector 120 x 180, & Bench 120 cm",
-            "count": 7
+            "summary": "Camera High tripod, Softbox Recta 90 x 120, & Panel reflector 120 x 180",
+            "count": 6
           },
           {
             "id": "kids-playful",
             "name": "Kids Playful",
             "summary": "Posing cube 50 cm, Camera Standard tripod, & Shoot-through umbrella 105 cm",
             "count": 7
+          }
+        ]
+      },
+      {
+        "id": "budget",
+        "label": "Small budget",
+        "description": "One light or what you already own: speedlight, window, white board.",
+        "presets": [
+          {
+            "id": "speedlight-bounce-one",
+            "name": "Speedlight Bounce One",
+            "summary": "Camera Standard tripod, Foamcore 100 x 150, Speedlight On stand, & White board 100 x 100",
+            "count": 5
+          },
+          {
+            "id": "home-window-board",
+            "name": "Home Window Board",
+            "summary": "Camera Standard tripod, Window 120 cm, & White board 100 x 100",
+            "count": 4
           }
         ]
       },
@@ -561,8 +679,8 @@
           {
             "id": "boudoir-window-soft",
             "name": "Boudoir Window Soft",
-            "summary": "Sofa 180 cm, Camera Standard tripod, Diffusion frame 200 x 200, & COB LED 600 W +2",
-            "count": 7
+            "summary": "Sofa 180 cm, Camera Standard tripod, V-flat 120 x 240, & Ottoman 80 cm +1",
+            "count": 6
           },
           {
             "id": "boudoir-armchair-lowkey",
@@ -589,12 +707,6 @@
         "label": "Erotic",
         "description": "Sensual, low-key or graphic setups without stage clutter.",
         "presets": [
-          {
-            "id": "erotique-silhouette-burgundy",
-            "name": "Erotic Silhouette Burgundy",
-            "summary": "Camera High tripod, Striplight 40 x 140, & Optical projector 36°",
-            "count": 5
-          },
           {
             "id": "erotique-projector-shadow",
             "name": "Erotic Projector Shadow",
@@ -627,12 +739,6 @@
             "count": 5
           },
           {
-            "id": "nu-high-key-classic",
-            "name": "Fine art nude High Key Classic",
-            "summary": "Camera Standard tripod, Softbox Recta 90 x 120, & Panel reflector 120 x 180",
-            "count": 5
-          },
-          {
             "id": "nu-outline-backlight",
             "name": "Fine art nude Outline Backlight",
             "summary": "Camera Standard tripod, Striplight 40 x 140, & Negative fill 120 x 200",
@@ -655,7 +761,7 @@
             "id": "interview-led",
             "name": "Interview LED",
             "summary": "Armchair 90 cm, Video camera Video tripod, LED panel 1 x 2, & LED panel 1 x 1 +2",
-            "count": 6
+            "count": 7
           },
           {
             "id": "podcast-desk",
@@ -680,6 +786,12 @@
             "name": "Fashion BTS Video",
             "summary": "Video camera Video tripod, LED tube 240 cm, LED panel 1 x 2, & Cart Rolling cart +1",
             "count": 7
+          },
+          {
+            "id": "video-tungsten-warm",
+            "name": "Video Tungsten Warm",
+            "summary": "Video camera Video tripod, Redhead 800 W, LED panel 1 x 1, & LED tube 120 cm",
+            "count": 5
           }
         ]
       },
@@ -711,11 +823,54 @@
             "name": "Shadow Play",
             "summary": "Camera High tripod, Fresnel 200 W, Cutter 45 x 120, & V-flat 120 x 240 +1",
             "count": 6
+          },
+          {
+            "id": "teal-orange-gels",
+            "name": "Teal Orange Gels",
+            "summary": "Camera Standard tripod, Gel CTO orange, & Gel Teal",
+            "count": 5
+          },
+          {
+            "id": "grid-hair-snoot-accent",
+            "name": "Grid Hair Snoot Accent",
+            "summary": "Camera Standard tripod, Softbox Octa 90, Honeycomb grid 20°, & Snoot Conical",
+            "count": 5
           }
         ]
       }
     ],
     "es": [
+      {
+        "id": "classics",
+        "label": "Esquemas clásicos",
+        "description": "Los esquemas básicos del retrato: Rembrandt, mariposa, loop y split.",
+        "presets": [
+          {
+            "id": "rembrandt-classic",
+            "name": "Rembrandt Clásico",
+            "summary": "Cámara Trípode estándar, Softbox Recta 60 x 90 y Negative fill 120 x 200",
+            "count": 4
+          },
+          {
+            "id": "butterfly-paramount",
+            "name": "Mariposa Paramount",
+            "summary": "Cámara Trípode estándar, Beauty dish 55 cm y Reflector 110 cm",
+            "count": 4
+          },
+          {
+            "id": "loop-portrait",
+            "name": "Loop Retrato",
+            "summary": "Cámara Trípode estándar, Softbox Octa 90 y Reflector 110 cm",
+            "count": 4
+          },
+          {
+            "id": "split-light",
+            "name": "Split Luz",
+            "summary": "Cámara Trípode estándar, Softbox Recta 60 x 90 y Negative fill 120 x 200",
+            "count": 4
+          }
+        ]
+      },
       {
         "id": "portrait",
         "label": "Retrato",
@@ -761,13 +916,13 @@
           {
             "id": "beauty-ring-clean",
             "name": "Beauty Ring Limpio",
-            "summary": "Cámara Trípode estándar, Ring light 45 cm, Flag 60 x 90 y Reflector panel 120 x 180",
+            "summary": "Cámara Trípode estándar, Ring light 45 cm, Flag 60 x 90 y Reflector 110 cm",
             "count": 6
           },
           {
             "id": "beauty-gloss-strips",
             "name": "Beauty Glossy Strips",
-            "summary": "Cámara Trípode estándar, Beauty dish 55 cm, Striplight 30 x 120 y Reflector panel 120 x 180",
+            "summary": "Cámara Trípode estándar, Beauty dish 55 cm, Striplight 30 x 120 y Reflector 110 cm",
             "count": 6
           },
           {
@@ -783,12 +938,6 @@
         "label": "Corporate",
         "description": "Retrato empresarial, directivos y comunicación de marca.",
         "presets": [
-          {
-            "id": "corporate-gray-clean",
-            "name": "Corporate Gray Limpio",
-            "summary": "Cámara Trípode estándar, Softbox Recta 90 x 120, Reflector 110 cm y Flag 60 x 90 +1",
-            "count": 6
-          },
           {
             "id": "executive-desk",
             "name": "Ejecutivo Escritorio",
@@ -835,8 +984,8 @@
           {
             "id": "highkey-umbrellas",
             "name": "High key Paraguas",
-            "summary": "Cámara Trípode alto, Paraguas profundo 135 cm, Reflector panel 120 x 180 y V-flat 120 x 240",
-            "count": 7
+            "summary": "Cámara Trípode alto, Paraguas profundo 135 cm, Reflector panel 120 x 180 y V-flat 120 x 240 +1",
+            "count": 9
           }
         ]
       },
@@ -848,14 +997,14 @@
           {
             "id": "packshot-tabletop",
             "name": "Packshot Tabletop",
-            "summary": "Mesa 120 x 70, Cámara Trípode estándar, Softbox Recta 60 x 90 y Marco difusor 100 x 150 +2",
+            "summary": "Mesa 120 x 70, Cámara Trípode estándar, Softbox Recta 60 x 90 y Reflector panel 120 x 180 +2",
             "count": 7
           },
           {
             "id": "bottle-specular",
             "name": "Botella Specular",
-            "summary": "Mesa 120 x 70, Cámara Trípode estándar, Striplight 30 x 120 y Marco difusor 200 x 200 +2",
-            "count": 7
+            "summary": "Mesa 120 x 70, Cámara Trípode estándar, Striplight 30 x 120 y Marco difusor 200 x 200 +3",
+            "count": 8
           },
           {
             "id": "jewelry-scrim",
@@ -874,6 +1023,18 @@
             "name": "Flat lay Ropa",
             "summary": "Mesa 160 x 80, Cámara Trípode alto, Escalera Pequeño y Softbox Recta 90 x 120 +1",
             "count": 6
+          },
+          {
+            "id": "dark-field-glass",
+            "name": "Oscuro Campo Vidrio",
+            "summary": "Mesa 120 x 70, Cámara Trípode estándar, Striplight 30 x 120 y Flag 60 x 90",
+            "count": 6
+          },
+          {
+            "id": "ecommerce-white-background",
+            "name": "E-commerce Blanco Fondo",
+            "summary": "Mesa 120 x 70, Cámara Trípode estándar, Softbox Recta 60 x 90 y Reflector de fondo Cuenco ancho +1",
+            "count": 7
           }
         ]
       },
@@ -897,14 +1058,33 @@
           {
             "id": "trio-corporate",
             "name": "Trío Corporate",
-            "summary": "Cámara Trípode alto, Softbox Recta 90 x 120, Reflector panel 120 x 180 y Banco 120 cm",
-            "count": 7
+            "summary": "Cámara Trípode alto, Softbox Recta 90 x 120 y Reflector panel 120 x 180",
+            "count": 6
           },
           {
             "id": "kids-playful",
             "name": "Kids Playful",
             "summary": "Cubo de posing 50 cm, Cámara Trípode estándar y Paraguas difusor 105 cm",
             "count": 7
+          }
+        ]
+      },
+      {
+        "id": "budget",
+        "label": "Poco presupuesto",
+        "description": "Una sola luz o lo que ya tienes: flash de zapata, ventana, plancha blanca.",
+        "presets": [
+          {
+            "id": "speedlight-bounce-one",
+            "name": "Flash Rebote Uno",
+            "summary": "Cámara Trípode estándar, Foamcore 100 x 150, Flash de zapata En pie y Plancha blanca 100 x 100",
+            "count": 5
+          },
+          {
+            "id": "home-window-board",
+            "name": "Casa Ventana Plancha",
+            "summary": "Cámara Trípode estándar, Ventana 120 cm y Plancha blanca 100 x 100",
+            "count": 4
           }
         ]
       },
@@ -916,8 +1096,8 @@
           {
             "id": "boudoir-window-soft",
             "name": "Boudoir Ventana Suave",
-            "summary": "Sofá 180 cm, Cámara Trípode estándar, Marco difusor 200 x 200 y COB LED 600 W +2",
-            "count": 7
+            "summary": "Sofá 180 cm, Cámara Trípode estándar, V-flat 120 x 240 y Puf 80 cm +1",
+            "count": 6
           },
           {
             "id": "boudoir-armchair-lowkey",
@@ -944,12 +1124,6 @@
         "label": "Erótico",
         "description": "Setups sensuales, low key o gráficos sin recargar la escena.",
         "presets": [
-          {
-            "id": "erotique-silhouette-burgundy",
-            "name": "Erótico Silueta Burdeos",
-            "summary": "Cámara Trípode alto, Striplight 40 x 140 y Proyector óptico 36°",
-            "count": 5
-          },
           {
             "id": "erotique-projector-shadow",
             "name": "Erótico Proyector Sombra",
@@ -982,12 +1156,6 @@
             "count": 5
           },
           {
-            "id": "nu-high-key-classic",
-            "name": "Desnudo artístico High Key Clásico",
-            "summary": "Cámara Trípode estándar, Softbox Recta 90 x 120 y Reflector panel 120 x 180",
-            "count": 5
-          },
-          {
             "id": "nu-outline-backlight",
             "name": "Desnudo artístico Contorno Contraluz",
             "summary": "Cámara Trípode estándar, Striplight 40 x 140 y Negative fill 120 x 200",
@@ -1010,7 +1178,7 @@
             "id": "interview-led",
             "name": "Entrevista LED",
             "summary": "Sillón 90 cm, Cámara de video Trípode video, Panel LED 1 x 2 y Panel LED 1 x 1 +2",
-            "count": 6
+            "count": 7
           },
           {
             "id": "podcast-desk",
@@ -1032,9 +1200,15 @@
           },
           {
             "id": "fashion-bts-video",
-            "name": "Moda BTS Video",
+            "name": "Moda BTS Vídeo",
             "summary": "Cámara de video Trípode video, Tubo LED 240 cm, Panel LED 1 x 2 y Carro Carro rodante +1",
             "count": 7
+          },
+          {
+            "id": "video-tungsten-warm",
+            "name": "Vídeo Tungsteno Cálido",
+            "summary": "Cámara de video Trípode video, Mandarina 800 W, Panel LED 1 x 1 y Tubo LED 120 cm",
+            "count": 5
           }
         ]
       },
@@ -1066,11 +1240,54 @@
             "name": "Sombra Play",
             "summary": "Cámara Trípode alto, Fresnel 200 W, Cutter 45 x 120 y V-flat 120 x 240 +1",
             "count": 6
+          },
+          {
+            "id": "teal-orange-gels",
+            "name": "Cian Naranja Gelatinas",
+            "summary": "Cámara Trípode estándar, Gelatina CTO naranja y Gelatina Cian",
+            "count": 5
+          },
+          {
+            "id": "grid-hair-snoot-accent",
+            "name": "Rejilla Pelo Snoot Acento",
+            "summary": "Cámara Trípode estándar, Softbox Octa 90, Rejilla de panal 20° y Snoot Cónico",
+            "count": 5
           }
         ]
       }
     ],
     "de": [
+      {
+        "id": "classics",
+        "label": "Klassische Muster",
+        "description": "Die Grundmuster des Porträts: Rembrandt, Butterfly, Loop und Split.",
+        "presets": [
+          {
+            "id": "rembrandt-classic",
+            "name": "Rembrandt Klassisch",
+            "summary": "Kamera Stativ Standard, Softbox Recta 60 x 90 und Negative Fill 120 x 200",
+            "count": 4
+          },
+          {
+            "id": "butterfly-paramount",
+            "name": "Butterfly Paramount",
+            "summary": "Kamera Stativ Standard, Beauty Dish 55 cm und Reflektor 110 cm",
+            "count": 4
+          },
+          {
+            "id": "loop-portrait",
+            "name": "Loop Porträt",
+            "summary": "Kamera Stativ Standard, Softbox Octa 90 und Reflektor 110 cm",
+            "count": 4
+          },
+          {
+            "id": "split-light",
+            "name": "Split Licht",
+            "summary": "Kamera Stativ Standard, Softbox Recta 60 x 90 und Negative Fill 120 x 200",
+            "count": 4
+          }
+        ]
+      },
       {
         "id": "portrait",
         "label": "Porträt",
@@ -1116,13 +1333,13 @@
           {
             "id": "beauty-ring-clean",
             "name": "Beauty Ring Clean",
-            "summary": "Kamera Stativ Standard, Ringlicht 45 cm, Flag 60 x 90 und Panel-Reflektor 120 x 180",
+            "summary": "Kamera Stativ Standard, Ringlicht 45 cm, Flag 60 x 90 und Reflektor 110 cm",
             "count": 6
           },
           {
             "id": "beauty-gloss-strips",
             "name": "Beauty Gloss Strips",
-            "summary": "Kamera Stativ Standard, Beauty Dish 55 cm, Striplight 30 x 120 und Panel-Reflektor 120 x 180",
+            "summary": "Kamera Stativ Standard, Beauty Dish 55 cm, Striplight 30 x 120 und Reflektor 110 cm",
             "count": 6
           },
           {
@@ -1138,12 +1355,6 @@
         "label": "Corporate",
         "description": "Businessporträts, Executives und Markenkommunikation.",
         "presets": [
-          {
-            "id": "corporate-gray-clean",
-            "name": "Corporate Gray Clean",
-            "summary": "Kamera Stativ Standard, Softbox Recta 90 x 120, Reflektor 110 cm und Flag 60 x 90 +1",
-            "count": 6
-          },
           {
             "id": "executive-desk",
             "name": "Executive Desk",
@@ -1190,8 +1401,8 @@
           {
             "id": "highkey-umbrellas",
             "name": "High-Key Schirme",
-            "summary": "Kamera Hohes Stativ, Tiefschirm 135 cm, Panel-Reflektor 120 x 180 und V-Flat 120 x 240",
-            "count": 7
+            "summary": "Kamera Hohes Stativ, Tiefschirm 135 cm, Panel-Reflektor 120 x 180 und V-Flat 120 x 240 +1",
+            "count": 9
           }
         ]
       },
@@ -1203,14 +1414,14 @@
           {
             "id": "packshot-tabletop",
             "name": "Packshot Tabletop",
-            "summary": "Tisch 120 x 70, Kamera Stativ Standard, Softbox Recta 60 x 90 und Diffusionsrahmen 100 x 150 +2",
+            "summary": "Tisch 120 x 70, Kamera Stativ Standard, Softbox Recta 60 x 90 und Panel-Reflektor 120 x 180 +2",
             "count": 7
           },
           {
             "id": "bottle-specular",
             "name": "Flasche Spekular",
-            "summary": "Tisch 120 x 70, Kamera Stativ Standard, Striplight 30 x 120 und Diffusionsrahmen 200 x 200 +2",
-            "count": 7
+            "summary": "Tisch 120 x 70, Kamera Stativ Standard, Striplight 30 x 120 und Diffusionsrahmen 200 x 200 +3",
+            "count": 8
           },
           {
             "id": "jewelry-scrim",
@@ -1229,6 +1440,18 @@
             "name": "Flat Lay Kleidung",
             "summary": "Tisch 160 x 80, Kamera Hohes Stativ, Trittleiter Klein und Softbox Recta 90 x 120 +1",
             "count": 6
+          },
+          {
+            "id": "dark-field-glass",
+            "name": "Dunkel Feld Glas",
+            "summary": "Tisch 120 x 70, Kamera Stativ Standard, Striplight 30 x 120 und Flag 60 x 90",
+            "count": 6
+          },
+          {
+            "id": "ecommerce-white-background",
+            "name": "E-Commerce Weiß Hintergrund",
+            "summary": "Tisch 120 x 70, Kamera Stativ Standard, Softbox Recta 60 x 90 und Hintergrundreflektor Weiter Reflektor +1",
+            "count": 7
           }
         ]
       },
@@ -1252,14 +1475,33 @@
           {
             "id": "trio-corporate",
             "name": "Trio Corporate",
-            "summary": "Kamera Hohes Stativ, Softbox Recta 90 x 120, Panel-Reflektor 120 x 180 und Bank 120 cm",
-            "count": 7
+            "summary": "Kamera Hohes Stativ, Softbox Recta 90 x 120 und Panel-Reflektor 120 x 180",
+            "count": 6
           },
           {
             "id": "kids-playful",
             "name": "Kids Verspielt",
             "summary": "Posing-Würfel 50 cm, Kamera Stativ Standard und Durchlichtschirm 105 cm",
             "count": 7
+          }
+        ]
+      },
+      {
+        "id": "budget",
+        "label": "Kleines Budget",
+        "description": "Ein Licht oder was du schon hast: Aufsteckblitz, Fenster, weiße Platte.",
+        "presets": [
+          {
+            "id": "speedlight-bounce-one",
+            "name": "Aufsteckblitz Indirekt Eins",
+            "summary": "Kamera Stativ Standard, Foamcore 100 x 150, Aufsteckblitz Auf Stativ und Weiße Platte 100 x 100",
+            "count": 5
+          },
+          {
+            "id": "home-window-board",
+            "name": "Zuhause Fenster Platte",
+            "summary": "Kamera Stativ Standard, Fenster 120 cm und Weiße Platte 100 x 100",
+            "count": 4
           }
         ]
       },
@@ -1271,8 +1513,8 @@
           {
             "id": "boudoir-window-soft",
             "name": "Boudoir Fenster Weich",
-            "summary": "Sofa 180 cm, Kamera Stativ Standard, Diffusionsrahmen 200 x 200 und COB LED 600 W +2",
-            "count": 7
+            "summary": "Sofa 180 cm, Kamera Stativ Standard, V-Flat 120 x 240 und Pouf 80 cm +1",
+            "count": 6
           },
           {
             "id": "boudoir-armchair-lowkey",
@@ -1299,12 +1541,6 @@
         "label": "Erotik",
         "description": "Sinnliche, Low-Key- oder grafische Setups ohne Bühnenchaos.",
         "presets": [
-          {
-            "id": "erotique-silhouette-burgundy",
-            "name": "Erotik Silhouette Burgunder",
-            "summary": "Kamera Hohes Stativ, Striplight 40 x 140 und Optischer Projektor 36°",
-            "count": 5
-          },
           {
             "id": "erotique-projector-shadow",
             "name": "Erotik Projektor Schatten",
@@ -1337,12 +1573,6 @@
             "count": 5
           },
           {
-            "id": "nu-high-key-classic",
-            "name": "Kunstakt High Key Klassisch",
-            "summary": "Kamera Stativ Standard, Softbox Recta 90 x 120 und Panel-Reflektor 120 x 180",
-            "count": 5
-          },
-          {
             "id": "nu-outline-backlight",
             "name": "Kunstakt Kontur Gegenlicht",
             "summary": "Kamera Stativ Standard, Striplight 40 x 140 und Negative Fill 120 x 200",
@@ -1365,7 +1595,7 @@
             "id": "interview-led",
             "name": "Interview LED",
             "summary": "Sessel 90 cm, Videokamera Videostativ, LED-Panel 1 x 2 und LED-Panel 1 x 1 +2",
-            "count": 6
+            "count": 7
           },
           {
             "id": "podcast-desk",
@@ -1390,6 +1620,12 @@
             "name": "Mode BTS Video",
             "summary": "Videokamera Videostativ, LED-Tube 240 cm, LED-Panel 1 x 2 und Wagen Rollwagen +1",
             "count": 7
+          },
+          {
+            "id": "video-tungsten-warm",
+            "name": "Video Kunstlicht Warm",
+            "summary": "Videokamera Videostativ, Redhead 800 W, LED-Panel 1 x 1 und LED-Tube 120 cm",
+            "count": 5
           }
         ]
       },
@@ -1421,11 +1657,54 @@
             "name": "Schatten Play",
             "summary": "Kamera Hohes Stativ, Fresnel 200 W, Cutter 45 x 120 und V-Flat 120 x 240 +1",
             "count": 6
+          },
+          {
+            "id": "teal-orange-gels",
+            "name": "Petrol Orange Farbfolien",
+            "summary": "Kamera Stativ Standard, Farbfolie CTO orange und Farbfolie Cyan",
+            "count": 5
+          },
+          {
+            "id": "grid-hair-snoot-accent",
+            "name": "Wabe Haar Snoot Akzent",
+            "summary": "Kamera Stativ Standard, Softbox Octa 90, Wabengitter 20° und Snoot Konisch",
+            "count": 5
           }
         ]
       }
     ],
     "ar": [
+      {
+        "id": "classics",
+        "label": "أنماط كلاسيكية",
+        "description": "أنماط البورتريه الأساسية: رامبرانت، الفراشة، اللوب والسبليت.",
+        "presets": [
+          {
+            "id": "rembrandt-classic",
+            "name": "رامبرانت كلاسيكي",
+            "summary": "كاميرا حامل قياسي وسوفت بوكس Recta 60 x 90 ونيغاتيف فيل 120 x 200",
+            "count": 4
+          },
+          {
+            "id": "butterfly-paramount",
+            "name": "فراشة باراماونت",
+            "summary": "كاميرا حامل قياسي وبيوتي ديش 55 cm وعاكس 110 cm",
+            "count": 4
+          },
+          {
+            "id": "loop-portrait",
+            "name": "لوب بورتريه",
+            "summary": "كاميرا حامل قياسي وسوفت بوكس Octa 90 وعاكس 110 cm",
+            "count": 4
+          },
+          {
+            "id": "split-light",
+            "name": "سبليت ضوء",
+            "summary": "كاميرا حامل قياسي وسوفت بوكس Recta 60 x 90 ونيغاتيف فيل 120 x 200",
+            "count": 4
+          }
+        ]
+      },
       {
         "id": "portrait",
         "label": "بورتريه",
@@ -1471,13 +1750,13 @@
           {
             "id": "beauty-ring-clean",
             "name": "بيوتي Ring نظيف",
-            "summary": "كاميرا حامل قياسي ورينغ لايت 45 cm وفلاج 60 x 90 وعاكس لوحي 120 x 180",
+            "summary": "كاميرا حامل قياسي ورينغ لايت 45 cm وفلاج 60 x 90 وعاكس 110 cm",
             "count": 6
           },
           {
             "id": "beauty-gloss-strips",
             "name": "بيوتي لامع Strips",
-            "summary": "كاميرا حامل قياسي وبيوتي ديش 55 cm وستريب لايت 30 x 120 وعاكس لوحي 120 x 180",
+            "summary": "كاميرا حامل قياسي وبيوتي ديش 55 cm وستريب لايت 30 x 120 وعاكس 110 cm",
             "count": 6
           },
           {
@@ -1493,12 +1772,6 @@
         "label": "شركات",
         "description": "بورتريه أعمال ومديرين واتصال بصري للعلامة.",
         "presets": [
-          {
-            "id": "corporate-gray-clean",
-            "name": "شركات Gray نظيف",
-            "summary": "كاميرا حامل قياسي وسوفت بوكس Recta 90 x 120 وعاكس 110 cm وفلاج 60 x 90 +1",
-            "count": 6
-          },
           {
             "id": "executive-desk",
             "name": "تنفيذي مكتب",
@@ -1545,8 +1818,8 @@
           {
             "id": "highkey-umbrellas",
             "name": "هاي كي مظلات",
-            "summary": "كاميرا حامل مرتفع ومظلة عميقة 135 cm وعاكس لوحي 120 x 180 وفي-فلات 120 x 240",
-            "count": 7
+            "summary": "كاميرا حامل مرتفع ومظلة عميقة 135 cm وعاكس لوحي 120 x 180 وفي-فلات 120 x 240 +1",
+            "count": 9
           }
         ]
       },
@@ -1558,14 +1831,14 @@
           {
             "id": "packshot-tabletop",
             "name": "باك شوت Tabletop",
-            "summary": "طاولة 120 x 70 وكاميرا حامل قياسي وسوفت بوكس Recta 60 x 90 وإطار ديفيوجن 100 x 150 +2",
+            "summary": "طاولة 120 x 70 وكاميرا حامل قياسي وسوفت بوكس Recta 60 x 90 وعاكس لوحي 120 x 180 +2",
             "count": 7
           },
           {
             "id": "bottle-specular",
             "name": "زجاجة سبكيولار",
-            "summary": "طاولة 120 x 70 وكاميرا حامل قياسي وستريب لايت 30 x 120 وإطار ديفيوجن 200 x 200 +2",
-            "count": 7
+            "summary": "طاولة 120 x 70 وكاميرا حامل قياسي وستريب لايت 30 x 120 وإطار ديفيوجن 200 x 200 +3",
+            "count": 8
           },
           {
             "id": "jewelry-scrim",
@@ -1584,6 +1857,18 @@
             "name": "Flat lay ملابس",
             "summary": "طاولة 160 x 80 وكاميرا حامل مرتفع وسلم صغير صغيرة وسوفت بوكس Recta 90 x 120 +1",
             "count": 6
+          },
+          {
+            "id": "dark-field-glass",
+            "name": "داكن حقل زجاج",
+            "summary": "طاولة 120 x 70 وكاميرا حامل قياسي وستريب لايت 30 x 120 وفلاج 60 x 90",
+            "count": 6
+          },
+          {
+            "id": "ecommerce-white-background",
+            "name": "تجارة إلكترونية أبيض خلفية",
+            "summary": "طاولة 120 x 70 وكاميرا حامل قياسي وسوفت بوكس Recta 60 x 90 وعاكس الخلفية عاكس عريض +1",
+            "count": 7
           }
         ]
       },
@@ -1607,14 +1892,33 @@
           {
             "id": "trio-corporate",
             "name": "ثلاثي شركات",
-            "summary": "كاميرا حامل مرتفع وسوفت بوكس Recta 90 x 120 وعاكس لوحي 120 x 180 ومقعد 120 cm",
-            "count": 7
+            "summary": "كاميرا حامل مرتفع وسوفت بوكس Recta 90 x 120 وعاكس لوحي 120 x 180",
+            "count": 6
           },
           {
             "id": "kids-playful",
             "name": "أطفال مرح",
             "summary": "مكعب بوزينغ 50 cm وكاميرا حامل قياسي ومظلة ناشرة 105 cm",
             "count": 7
+          }
+        ]
+      },
+      {
+        "id": "budget",
+        "label": "ميزانية صغيرة",
+        "description": "ضوء واحد أو ما تملكه بالفعل: فلاش محمول، نافذة، لوح أبيض.",
+        "presets": [
+          {
+            "id": "speedlight-bounce-one",
+            "name": "فلاش محمول ارتداد واحد",
+            "summary": "كاميرا حامل قياسي وفوم كور 100 x 150 وفلاش محمول على حامل ولوح أبيض 100 x 100",
+            "count": 5
+          },
+          {
+            "id": "home-window-board",
+            "name": "منزل نافذة لوح",
+            "summary": "كاميرا حامل قياسي ونافذة 120 cm ولوح أبيض 100 x 100",
+            "count": 4
           }
         ]
       },
@@ -1626,8 +1930,8 @@
           {
             "id": "boudoir-window-soft",
             "name": "بودوار نافذة ناعم",
-            "summary": "أريكة 180 cm وكاميرا حامل قياسي وإطار ديفيوجن 200 x 200 وCOB LED 600 W +2",
-            "count": 7
+            "summary": "أريكة 180 cm وكاميرا حامل قياسي وفي-فلات 120 x 240 وبوف 80 cm +1",
+            "count": 6
           },
           {
             "id": "boudoir-armchair-lowkey",
@@ -1654,12 +1958,6 @@
         "label": "إيروتيك",
         "description": "إعدادات حسية ولو-كي أو جرافيكية بدون ازدحام في المشهد.",
         "presets": [
-          {
-            "id": "erotique-silhouette-burgundy",
-            "name": "إيروتيك سيلويت عنابي",
-            "summary": "كاميرا حامل مرتفع وستريب لايت 40 x 140 وبروجكتور بصري 36°",
-            "count": 5
-          },
           {
             "id": "erotique-projector-shadow",
             "name": "إيروتيك بروجكتور ظل",
@@ -1692,12 +1990,6 @@
             "count": 5
           },
           {
-            "id": "nu-high-key-classic",
-            "name": "نود فني هاي كي كلاسيكي",
-            "summary": "كاميرا حامل قياسي وسوفت بوكس Recta 90 x 120 وعاكس لوحي 120 x 180",
-            "count": 5
-          },
-          {
             "id": "nu-outline-backlight",
             "name": "نود فني كونتور إضاءة خلفية",
             "summary": "كاميرا حامل قياسي وستريب لايت 40 x 140 ونيغاتيف فيل 120 x 200",
@@ -1720,7 +2012,7 @@
             "id": "interview-led",
             "name": "مقابلة LED",
             "summary": "كرسي بذراعين 90 cm وكاميرا فيديو حامل فيديو ولوح LED 1 x 2 ولوح LED 1 x 1 +2",
-            "count": 6
+            "count": 7
           },
           {
             "id": "podcast-desk",
@@ -1742,9 +2034,15 @@
           },
           {
             "id": "fashion-bts-video",
-            "name": "موضة BTS Video",
+            "name": "موضة BTS فيديو",
             "summary": "كاميرا فيديو حامل فيديو وأنبوب LED 240 cm ولوح LED 1 x 2 وعربة عربة متنقلة +1",
             "count": 7
+          },
+          {
+            "id": "video-tungsten-warm",
+            "name": "فيديو تنغستن دافئ",
+            "summary": "كاميرا فيديو حامل فيديو وكشاف تنغستن 800 واط ولوح LED 1 x 1 وأنبوب LED 120 cm",
+            "count": 5
           }
         ]
       },
@@ -1776,12 +2074,672 @@
             "name": "ظل بلاي",
             "summary": "كاميرا حامل مرتفع وفريسنل 200 W وكاتر 45 x 120 وفي-فلات 120 x 240 +1",
             "count": 6
+          },
+          {
+            "id": "teal-orange-gels",
+            "name": "سماوي برتقالي جيلاتين",
+            "summary": "كاميرا حامل قياسي وجيلاتين برتقالي CTO وجيلاتين سماوي",
+            "count": 5
+          },
+          {
+            "id": "grid-hair-snoot-accent",
+            "name": "شبكة شعر سنوت لمسة",
+            "summary": "كاميرا حامل قياسي وسوفت بوكس Octa 90 وشبكة خلية النحل 20° وسنوت مخروطي",
+            "count": 5
           }
         ]
       }
     ]
   },
   "gear": {
+    "rembrandt-classic": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative Fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative Fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "سوفت بوكس Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
+            {
+              "count": 1,
+              "title": "نيغاتيف فيل 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "butterfly-paramount": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Beauty Dish 55 cm",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Réflecteur 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Beauty dish 55 cm",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflector 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Beauty dish 55 cm",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflector 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Beauty Dish 55 cm",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflektor 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "بيوتي ديش 55 cm",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
+            {
+              "count": 1,
+              "title": "عاكس 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "loop-portrait": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Réflecteur 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflector 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflector 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflektor 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "سوفت بوكس Octa 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
+            {
+              "count": 1,
+              "title": "عاكس 110 cm",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "split-light": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative Fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Negative Fill 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "سوفت بوكس Recta 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
+            {
+              "count": 1,
+              "title": "نيغاتيف فيل 120 x 200",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
     "portrait-soft-45": {
       "fr": [
         {
@@ -2819,7 +3777,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Réflecteur panneau 120 x 180",
+              "title": "Réflecteur 110 cm",
               "size": ""
             },
             {
@@ -2856,7 +3814,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Panel reflector 120 x 180",
+              "title": "Reflector 110 cm",
               "size": ""
             },
             {
@@ -2893,7 +3851,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Reflector panel 120 x 180",
+              "title": "Reflector 110 cm",
               "size": ""
             },
             {
@@ -2930,7 +3888,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Panel-Reflektor 120 x 180",
+              "title": "Reflektor 110 cm",
               "size": ""
             },
             {
@@ -2967,7 +3925,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "عاكس لوحي 120 x 180",
+              "title": "عاكس 110 cm",
               "size": ""
             },
             {
@@ -3011,7 +3969,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Réflecteur panneau 120 x 180",
+              "title": "Réflecteur 110 cm",
               "size": ""
             }
           ]
@@ -3048,7 +4006,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Panel reflector 120 x 180",
+              "title": "Reflector 110 cm",
               "size": ""
             }
           ]
@@ -3085,7 +4043,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Reflector panel 120 x 180",
+              "title": "Reflector 110 cm",
               "size": ""
             }
           ]
@@ -3122,7 +4080,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Panel-Reflektor 120 x 180",
+              "title": "Reflektor 110 cm",
               "size": ""
             }
           ]
@@ -3159,7 +4117,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "عاكس لوحي 120 x 180",
+              "title": "عاكس 110 cm",
               "size": ""
             }
           ]
@@ -3373,218 +4331,6 @@
               "count": 1,
               "title": "مرآة واقف",
               "size": "60 x 170 cm"
-            }
-          ]
-        }
-      ]
-    },
-    "corporate-gray-clean": {
-      "fr": [
-        {
-          "label": "Capture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Appareil Trépied standard",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Lumières",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Contrôle",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Réflecteur 110 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Drapeau 60 x 90",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Station tether Laptop",
-              "size": "60 x 40 cm"
-            }
-          ]
-        }
-      ],
-      "en": [
-        {
-          "label": "Capture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Camera Standard tripod",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Lights",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Control",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Reflector 110 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Flag 60 x 90",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Tether station Laptop",
-              "size": "60 x 40 cm"
-            }
-          ]
-        }
-      ],
-      "es": [
-        {
-          "label": "Captura",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Cámara Trípode estándar",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Luces",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Control",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Reflector 110 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Flag 60 x 90",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Estación tether Laptop",
-              "size": "60 x 40 cm"
-            }
-          ]
-        }
-      ],
-      "de": [
-        {
-          "label": "Aufnahme",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Kamera Stativ Standard",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Licht",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Kontrolle",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Reflektor 110 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Flag 60 x 90",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Tether-Station Laptop",
-              "size": "60 x 40 cm"
-            }
-          ]
-        }
-      ],
-      "ar": [
-        {
-          "label": "الالتقاط",
-          "rows": [
-            {
-              "count": 1,
-              "title": "كاميرا حامل قياسي",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "الإضاءة",
-          "rows": [
-            {
-              "count": 1,
-              "title": "سوفت بوكس Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "التحكم",
-          "rows": [
-            {
-              "count": 1,
-              "title": "عاكس 110 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "فلاج 60 x 90",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "محطة tether Laptop",
-              "size": "60 x 40 cm"
             }
           ]
         }
@@ -4806,6 +5552,11 @@
               "count": 2,
               "title": "Parapluie profond 135 cm",
               "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Réflecteur de fond Bol large",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -4843,6 +5594,11 @@
               "count": 2,
               "title": "Deep umbrella 135 cm",
               "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Background reflector Wide bowl",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -4880,6 +5636,11 @@
               "count": 2,
               "title": "Paraguas profundo 135 cm",
               "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Reflector de fondo Cuenco ancho",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -4917,6 +5678,11 @@
               "count": 2,
               "title": "Tiefschirm 135 cm",
               "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Hintergrundreflektor Weiter Reflektor",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -4954,6 +5720,11 @@
               "count": 2,
               "title": "مظلة عميقة 135 cm",
               "size": ""
+            },
+            {
+              "count": 2,
+              "title": "عاكس الخلفية عاكس عريض",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -4993,6 +5764,11 @@
               "count": 2,
               "title": "Softbox Recta 60 x 90",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Réflecteur de fond Bol large",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -5002,11 +5778,6 @@
             {
               "count": 1,
               "title": "Réflecteur panneau 120 x 180",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Cadre diffusion 100 x 150",
               "size": ""
             }
           ]
@@ -5045,6 +5816,11 @@
               "count": 2,
               "title": "Softbox Recta 60 x 90",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Background reflector Wide bowl",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -5054,11 +5830,6 @@
             {
               "count": 1,
               "title": "Panel reflector 120 x 180",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Diffusion frame 100 x 150",
               "size": ""
             }
           ]
@@ -5097,6 +5868,11 @@
               "count": 2,
               "title": "Softbox Recta 60 x 90",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Reflector de fondo Cuenco ancho",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -5106,11 +5882,6 @@
             {
               "count": 1,
               "title": "Reflector panel 120 x 180",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Marco difusor 100 x 150",
               "size": ""
             }
           ]
@@ -5149,6 +5920,11 @@
               "count": 2,
               "title": "Softbox Recta 60 x 90",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Hintergrundreflektor Weiter Reflektor",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -5158,11 +5934,6 @@
             {
               "count": 1,
               "title": "Panel-Reflektor 120 x 180",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Diffusionsrahmen 100 x 150",
               "size": ""
             }
           ]
@@ -5201,6 +5972,11 @@
               "count": 2,
               "title": "سوفت بوكس Recta 60 x 90",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "عاكس الخلفية عاكس عريض",
+              "size": "Ø 30 cm"
             }
           ]
         },
@@ -5210,11 +5986,6 @@
             {
               "count": 1,
               "title": "عاكس لوحي 120 x 180",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "إطار ديفيوجن 100 x 150",
               "size": ""
             }
           ]
@@ -5255,6 +6026,11 @@
               "count": 2,
               "title": "Striplight 30 x 120",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Tête flash Compacte",
+              "size": "24 x 24 cm"
             }
           ]
         },
@@ -5307,6 +6083,11 @@
               "count": 2,
               "title": "Striplight 30 x 120",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Flash head Compact",
+              "size": "24 x 24 cm"
             }
           ]
         },
@@ -5359,6 +6140,11 @@
               "count": 2,
               "title": "Striplight 30 x 120",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Cabezal flash Compacto",
+              "size": "24 x 24 cm"
             }
           ]
         },
@@ -5411,6 +6197,11 @@
               "count": 2,
               "title": "Striplight 30 x 120",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Blitzkopf Kompakt",
+              "size": "24 x 24 cm"
             }
           ]
         },
@@ -5463,6 +6254,11 @@
               "count": 2,
               "title": "ستريب لايت 30 x 120",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "رأس فلاش مدمج",
+              "size": "24 x 24 cm"
             }
           ]
         },
@@ -6284,6 +7080,455 @@
         }
       ]
     },
+    "dark-field-glass": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Striplight 30 x 120",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Drapeau 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobilier",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Table 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Striplight 30 x 120",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Flag 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Furniture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Table 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Striplight 30 x 120",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Flag 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobiliario",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Mesa 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Striplight 30 x 120",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Flag 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobiliar",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Tisch 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 2,
+              "title": "ستريب لايت 30 x 120",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
+            {
+              "count": 2,
+              "title": "فلاج 60 x 90",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "الأثاث",
+          "rows": [
+            {
+              "count": 1,
+              "title": "طاولة 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "ecommerce-white-background": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Réflecteur de fond Bol large",
+              "size": "Ø 30 cm"
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Réflecteur panneau 120 x 180",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobilier",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Table 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Background reflector Wide bowl",
+              "size": "Ø 30 cm"
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Panel reflector 120 x 180",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Furniture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Table 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Reflector de fondo Cuenco ancho",
+              "size": "Ø 30 cm"
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Reflector panel 120 x 180",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobiliario",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Mesa 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 2,
+              "title": "Softbox Recta 60 x 90",
+              "size": ""
+            },
+            {
+              "count": 2,
+              "title": "Hintergrundreflektor Weiter Reflektor",
+              "size": "Ø 30 cm"
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Panel-Reflektor 120 x 180",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobiliar",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Tisch 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 2,
+              "title": "سوفت بوكس Recta 60 x 90",
+              "size": ""
+            },
+            {
+              "count": 2,
+              "title": "عاكس الخلفية عاكس عريض",
+              "size": "Ø 30 cm"
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
+            {
+              "count": 1,
+              "title": "عاكس لوحي 120 x 180",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "الأثاث",
+          "rows": [
+            {
+              "count": 1,
+              "title": "طاولة 120 x 70",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
     "duo-soft-wide": {
       "fr": [
         {
@@ -6764,16 +8009,6 @@
               "size": ""
             }
           ]
-        },
-        {
-          "label": "Mobilier",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Banc 120 cm",
-              "size": "120 x 40 cm"
-            }
-          ]
         }
       ],
       "en": [
@@ -6804,16 +8039,6 @@
               "count": 1,
               "title": "Panel reflector 120 x 180",
               "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Furniture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Bench 120 cm",
-              "size": "120 x 40 cm"
             }
           ]
         }
@@ -6848,16 +8073,6 @@
               "size": ""
             }
           ]
-        },
-        {
-          "label": "Mobiliario",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Banco 120 cm",
-              "size": "120 x 40 cm"
-            }
-          ]
         }
       ],
       "de": [
@@ -6890,16 +8105,6 @@
               "size": ""
             }
           ]
-        },
-        {
-          "label": "Mobiliar",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Bank 120 cm",
-              "size": "120 x 40 cm"
-            }
-          ]
         }
       ],
       "ar": [
@@ -6930,16 +8135,6 @@
               "count": 1,
               "title": "عاكس لوحي 120 x 180",
               "size": ""
-            }
-          ]
-        },
-        {
-          "label": "الأثاث",
-          "rows": [
-            {
-              "count": 1,
-              "title": "مقعد 120 cm",
-              "size": "120 x 40 cm"
             }
           ]
         }
@@ -7107,7 +8302,7 @@
         }
       ]
     },
-    "boudoir-window-soft": {
+    "speedlight-bounce-one": {
       "fr": [
         {
           "label": "Capture",
@@ -7124,8 +8319,8 @@
           "rows": [
             {
               "count": 1,
-              "title": "COB LED 600 W",
-              "size": "38 x 38 cm"
+              "title": "Flash cobra Sur pied",
+              "size": "8 x 7 cm"
             }
           ]
         },
@@ -7134,12 +8329,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Cadre diffusion 200 x 200",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "V-Flat 120 x 240",
+              "title": "Foamcore 100 x 150",
               "size": ""
             }
           ]
@@ -7149,12 +8339,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Pouf 80 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Canapé 180 cm",
+              "title": "Plaque blanche 100 x 100",
               "size": ""
             }
           ]
@@ -7176,8 +8361,8 @@
           "rows": [
             {
               "count": 1,
-              "title": "COB LED 600 W",
-              "size": "38 x 38 cm"
+              "title": "Speedlight On stand",
+              "size": "8 x 7 cm"
             }
           ]
         },
@@ -7186,12 +8371,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Diffusion frame 200 x 200",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "V-flat 120 x 240",
+              "title": "Foamcore 100 x 150",
               "size": ""
             }
           ]
@@ -7201,12 +8381,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Ottoman 80 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Sofa 180 cm",
+              "title": "White board 100 x 100",
               "size": ""
             }
           ]
@@ -7228,8 +8403,8 @@
           "rows": [
             {
               "count": 1,
-              "title": "COB LED 600 W",
-              "size": "38 x 38 cm"
+              "title": "Flash de zapata En pie",
+              "size": "8 x 7 cm"
             }
           ]
         },
@@ -7238,12 +8413,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Marco difusor 200 x 200",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "V-flat 120 x 240",
+              "title": "Foamcore 100 x 150",
               "size": ""
             }
           ]
@@ -7253,12 +8423,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Puf 80 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Sofá 180 cm",
+              "title": "Plancha blanca 100 x 100",
               "size": ""
             }
           ]
@@ -7280,8 +8445,8 @@
           "rows": [
             {
               "count": 1,
-              "title": "COB LED 600 W",
-              "size": "38 x 38 cm"
+              "title": "Aufsteckblitz Auf Stativ",
+              "size": "8 x 7 cm"
             }
           ]
         },
@@ -7290,12 +8455,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Diffusionsrahmen 200 x 200",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "V-Flat 120 x 240",
+              "title": "Foamcore 100 x 150",
               "size": ""
             }
           ]
@@ -7305,12 +8465,7 @@
           "rows": [
             {
               "count": 1,
-              "title": "Pouf 80 cm",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Sofa 180 cm",
+              "title": "Weiße Platte 100 x 100",
               "size": ""
             }
           ]
@@ -7332,8 +8487,8 @@
           "rows": [
             {
               "count": 1,
-              "title": "COB LED 600 W",
-              "size": "38 x 38 cm"
+              "title": "فلاش محمول على حامل",
+              "size": "8 x 7 cm"
             }
           ]
         },
@@ -7342,9 +8497,343 @@
           "rows": [
             {
               "count": 1,
-              "title": "إطار ديفيوجن 200 x 200",
+              "title": "فوم كور 100 x 150",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "الأثاث",
+          "rows": [
+            {
+              "count": 1,
+              "title": "لوح أبيض 100 x 100",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "home-window-board": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Mobilier",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Fenêtre 120 cm",
+              "size": "120 x 130 cm"
+            },
+            {
+              "count": 1,
+              "title": "Plaque blanche 100 x 100",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Furniture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Window 120 cm",
+              "size": "120 x 130 cm"
+            },
+            {
+              "count": 1,
+              "title": "White board 100 x 100",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Mobiliario",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Ventana 120 cm",
+              "size": "120 x 130 cm"
+            },
+            {
+              "count": 1,
+              "title": "Plancha blanca 100 x 100",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Mobiliar",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Fenster 120 cm",
+              "size": "120 x 130 cm"
+            },
+            {
+              "count": 1,
+              "title": "Weiße Platte 100 x 100",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الأثاث",
+          "rows": [
+            {
+              "count": 1,
+              "title": "نافذة 120 cm",
+              "size": "120 x 130 cm"
+            },
+            {
+              "count": 1,
+              "title": "لوح أبيض 100 x 100",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "boudoir-window-soft": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Contrôle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "V-Flat 120 x 240",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobilier",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Pouf 80 cm",
               "size": ""
             },
+            {
+              "count": 1,
+              "title": "Canapé 180 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Fenêtre 120 cm",
+              "size": "120 x 130 cm"
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "V-flat 120 x 240",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Furniture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Ottoman 80 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Sofa 180 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Window 120 cm",
+              "size": "120 x 130 cm"
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Control",
+          "rows": [
+            {
+              "count": 1,
+              "title": "V-flat 120 x 240",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobiliario",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Puf 80 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Sofá 180 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Ventana 120 cm",
+              "size": "120 x 130 cm"
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Kontrolle",
+          "rows": [
+            {
+              "count": 1,
+              "title": "V-Flat 120 x 240",
+              "size": ""
+            }
+          ]
+        },
+        {
+          "label": "Mobiliar",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Pouf 80 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Sofa 180 cm",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Fenster 120 cm",
+              "size": "120 x 130 cm"
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "التحكم",
+          "rows": [
             {
               "count": 1,
               "title": "في-فلات 120 x 240",
@@ -7364,6 +8853,11 @@
               "count": 1,
               "title": "أريكة 180 cm",
               "size": ""
+            },
+            {
+              "count": 1,
+              "title": "نافذة 120 cm",
+              "size": "120 x 130 cm"
             }
           ]
         }
@@ -8080,143 +9574,6 @@
         }
       ]
     },
-    "erotique-silhouette-burgundy": {
-      "fr": [
-        {
-          "label": "Capture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Appareil Trépied haut",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Lumières",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Striplight 40 x 140",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Projecteur optique 36°",
-              "size": "45 x 50 cm"
-            }
-          ]
-        }
-      ],
-      "en": [
-        {
-          "label": "Capture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Camera High tripod",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Lights",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Striplight 40 x 140",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Optical projector 36°",
-              "size": "45 x 50 cm"
-            }
-          ]
-        }
-      ],
-      "es": [
-        {
-          "label": "Captura",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Cámara Trípode alto",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Luces",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Striplight 40 x 140",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Proyector óptico 36°",
-              "size": "45 x 50 cm"
-            }
-          ]
-        }
-      ],
-      "de": [
-        {
-          "label": "Aufnahme",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Kamera Hohes Stativ",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Licht",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Striplight 40 x 140",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "Optischer Projektor 36°",
-              "size": "45 x 50 cm"
-            }
-          ]
-        }
-      ],
-      "ar": [
-        {
-          "label": "الالتقاط",
-          "rows": [
-            {
-              "count": 1,
-              "title": "كاميرا حامل مرتفع",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "الإضاءة",
-          "rows": [
-            {
-              "count": 2,
-              "title": "ستريب لايت 40 x 140",
-              "size": ""
-            },
-            {
-              "count": 1,
-              "title": "بروجكتور بصري 36°",
-              "size": "45 x 50 cm"
-            }
-          ]
-        }
-      ]
-    },
     "erotique-projector-shadow": {
       "fr": [
         {
@@ -8234,13 +9591,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Projecteur optique 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Projecteur optique 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -8271,13 +9628,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Optical projector 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Optical projector 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -8308,13 +9665,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Proyector óptico 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Proyector óptico 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -8345,13 +9702,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Optischer Projektor 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Optischer Projektor 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -8382,13 +9739,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "فريسنل 650 W",
-              "size": "55 cm"
+              "title": "بروجكتور بصري 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "بروجكتور بصري 19°",
-              "size": "45 x 50 cm"
+              "title": "فريسنل 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -8959,168 +10316,6 @@
             {
               "count": 1,
               "title": "فلاج 90 x 120",
-              "size": ""
-            }
-          ]
-        }
-      ]
-    },
-    "nu-high-key-classic": {
-      "fr": [
-        {
-          "label": "Capture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Appareil Trépied standard",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Lumières",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Contrôle",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Réflecteur panneau 120 x 180",
-              "size": ""
-            }
-          ]
-        }
-      ],
-      "en": [
-        {
-          "label": "Capture",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Camera Standard tripod",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Lights",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Control",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Panel reflector 120 x 180",
-              "size": ""
-            }
-          ]
-        }
-      ],
-      "es": [
-        {
-          "label": "Captura",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Cámara Trípode estándar",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Luces",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Control",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Reflector panel 120 x 180",
-              "size": ""
-            }
-          ]
-        }
-      ],
-      "de": [
-        {
-          "label": "Aufnahme",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Kamera Stativ Standard",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "Licht",
-          "rows": [
-            {
-              "count": 2,
-              "title": "Softbox Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "Kontrolle",
-          "rows": [
-            {
-              "count": 1,
-              "title": "Panel-Reflektor 120 x 180",
-              "size": ""
-            }
-          ]
-        }
-      ],
-      "ar": [
-        {
-          "label": "الالتقاط",
-          "rows": [
-            {
-              "count": 1,
-              "title": "كاميرا حامل قياسي",
-              "size": "70 x 86 cm"
-            }
-          ]
-        },
-        {
-          "label": "الإضاءة",
-          "rows": [
-            {
-              "count": 2,
-              "title": "سوفت بوكس Recta 90 x 120",
-              "size": ""
-            }
-          ]
-        },
-        {
-          "label": "التحكم",
-          "rows": [
-            {
-              "count": 1,
-              "title": "عاكس لوحي 120 x 180",
               "size": ""
             }
           ]
@@ -10711,6 +11906,168 @@
         }
       ]
     },
+    "video-tungsten-warm": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Caméra vidéo Trépied vidéo",
+              "size": "78 x 92 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Mandarine 800 W",
+              "size": "25 x 20 cm"
+            },
+            {
+              "count": 1,
+              "title": "Panneau LED 1 x 1",
+              "size": "30 x 30 cm"
+            },
+            {
+              "count": 1,
+              "title": "Tube LED 120 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Video camera Video tripod",
+              "size": "78 x 92 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Redhead 800 W",
+              "size": "25 x 20 cm"
+            },
+            {
+              "count": 1,
+              "title": "LED panel 1 x 1",
+              "size": "30 x 30 cm"
+            },
+            {
+              "count": 1,
+              "title": "LED tube 120 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara de video Trípode video",
+              "size": "78 x 92 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Mandarina 800 W",
+              "size": "25 x 20 cm"
+            },
+            {
+              "count": 1,
+              "title": "Panel LED 1 x 1",
+              "size": "30 x 30 cm"
+            },
+            {
+              "count": 1,
+              "title": "Tubo LED 120 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Videokamera Videostativ",
+              "size": "78 x 92 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Redhead 800 W",
+              "size": "25 x 20 cm"
+            },
+            {
+              "count": 1,
+              "title": "LED-Panel 1 x 1",
+              "size": "30 x 30 cm"
+            },
+            {
+              "count": 1,
+              "title": "LED-Tube 120 cm",
+              "size": ""
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا فيديو حامل فيديو",
+              "size": "78 x 92 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كشاف تنغستن 800 واط",
+              "size": "25 x 20 cm"
+            },
+            {
+              "count": 1,
+              "title": "لوح LED 1 x 1",
+              "size": "30 x 30 cm"
+            },
+            {
+              "count": 1,
+              "title": "أنبوب LED 120 cm",
+              "size": ""
+            }
+          ]
+        }
+      ]
+    },
     "cinema-gobo": {
       "fr": [
         {
@@ -10728,13 +12085,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Projecteur optique 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Projecteur optique 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -10770,13 +12127,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Optical projector 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Optical projector 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -10812,13 +12169,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Proyector óptico 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Proyector óptico 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -10854,13 +12211,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "Fresnel 650 W",
-              "size": "55 cm"
+              "title": "Optischer Projektor 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "Optischer Projektor 19°",
-              "size": "45 x 50 cm"
+              "title": "Fresnel 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -10896,13 +12253,13 @@
           "rows": [
             {
               "count": 1,
-              "title": "فريسنل 650 W",
-              "size": "55 cm"
+              "title": "بروجكتور بصري 19°",
+              "size": "45 x 50 cm"
             },
             {
               "count": 1,
-              "title": "بروجكتور بصري 19°",
-              "size": "45 x 50 cm"
+              "title": "فريسنل 650 W",
+              "size": "55 cm"
             }
           ]
         },
@@ -11429,6 +12786,305 @@
               "count": 1,
               "title": "فوم كور 100 x 150",
               "size": ""
+            }
+          ]
+        }
+      ]
+    },
+    "teal-orange-gels": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Gélatine CTO orange",
+              "size": "Ø 18 cm"
+            },
+            {
+              "count": 2,
+              "title": "Gélatine Cyan",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Gel CTO orange",
+              "size": "Ø 18 cm"
+            },
+            {
+              "count": 2,
+              "title": "Gel Teal",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Gelatina CTO naranja",
+              "size": "Ø 18 cm"
+            },
+            {
+              "count": 2,
+              "title": "Gelatina Cian",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Farbfolie CTO orange",
+              "size": "Ø 18 cm"
+            },
+            {
+              "count": 2,
+              "title": "Farbfolie Cyan",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "جيلاتين برتقالي CTO",
+              "size": "Ø 18 cm"
+            },
+            {
+              "count": 2,
+              "title": "جيلاتين سماوي",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ]
+    },
+    "grid-hair-snoot-accent": {
+      "fr": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Appareil Trépied standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lumières",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Snoot Conique",
+              "size": "Ø 6 cm"
+            },
+            {
+              "count": 1,
+              "title": "Grille nid d'abeille 20°",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "en": [
+        {
+          "label": "Capture",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Camera Standard tripod",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Lights",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Snoot Conical",
+              "size": "Ø 6 cm"
+            },
+            {
+              "count": 1,
+              "title": "Honeycomb grid 20°",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "es": [
+        {
+          "label": "Captura",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Cámara Trípode estándar",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Luces",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Snoot Cónico",
+              "size": "Ø 6 cm"
+            },
+            {
+              "count": 1,
+              "title": "Rejilla de panal 20°",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "de": [
+        {
+          "label": "Aufnahme",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Kamera Stativ Standard",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "Licht",
+          "rows": [
+            {
+              "count": 1,
+              "title": "Softbox Octa 90",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "Snoot Konisch",
+              "size": "Ø 6 cm"
+            },
+            {
+              "count": 1,
+              "title": "Wabengitter 20°",
+              "size": "Ø 18 cm"
+            }
+          ]
+        }
+      ],
+      "ar": [
+        {
+          "label": "الالتقاط",
+          "rows": [
+            {
+              "count": 1,
+              "title": "كاميرا حامل قياسي",
+              "size": "70 x 86 cm"
+            }
+          ]
+        },
+        {
+          "label": "الإضاءة",
+          "rows": [
+            {
+              "count": 1,
+              "title": "سوفت بوكس Octa 90",
+              "size": ""
+            },
+            {
+              "count": 1,
+              "title": "سنوت مخروطي",
+              "size": "Ø 6 cm"
+            },
+            {
+              "count": 1,
+              "title": "شبكة خلية النحل 20°",
+              "size": "Ø 18 cm"
             }
           ]
         }
