@@ -625,8 +625,9 @@ function renderIndexMain(page, languageId) {
         <div class="section-head is-centered" id="featuresHeadContent" data-reveal>${html("featuresHeadContent")}</div>
         <div class="feature-row" id="featureModelsContent" data-reveal>${html("featureModelsContent")}</div>
         <div class="feature-row is-reversed" id="featureMeasureContent" data-reveal>${html("featureMeasureContent")}</div>
-        <div class="feature-row" id="featureLabContent" data-reveal>${html("featureLabContent")}</div>
-        <div class="feature-row is-reversed feature-row-mobile" id="featureMobileContent" data-reveal>${html("featureMobileContent")}</div>
+        <div class="feature-row" id="featureLightContent" data-reveal>${html("featureLightContent")}</div>
+        <div class="feature-row is-reversed" id="featureLabContent" data-reveal>${html("featureLabContent")}</div>
+        <div class="feature-row feature-row-mobile" id="featureMobileContent" data-reveal>${html("featureMobileContent")}</div>
       </div>
     </section>
     <section class="section landing-android" id="android">

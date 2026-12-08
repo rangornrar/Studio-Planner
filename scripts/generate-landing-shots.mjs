@@ -1,7 +1,7 @@
 // Regenere les visuels du site a partir de l'application reelle :
 //  - assets/landing/hero-scene.webp : scene 3D de la page d'accueil ;
 //  - assets/og/lite-studio.jpg : apercu 1200 x 630 pour les messageries ;
-//  - assets/landing/measure-<langue>.webp, mobile-<langue>.webp, labo.webp : captures de l'interface.
+//  - assets/landing/measure-<langue>.webp, light-<langue>.webp, mobile-<langue>.webp, labo.webp : captures de l'interface.
 // Usage : npm run build:shots  (Playwright doit etre installe : npm install)
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -46,7 +46,7 @@ async function toWebp(page, buffer, width, height, quality) {
 async function main() {
   const server = await startServer(ROOT);
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   const errors = [];
   await fs.mkdir(OG, { recursive: true });
 
@@ -80,7 +80,24 @@ async function main() {
   const labShot = await desk.locator(".photo-lab-shell").screenshot();
   const labBox = await desk.locator(".photo-lab-shell").boundingBox();
   await fs.writeFile(path.join(LANDING, "labo.webp"), Buffer.from(await toWebp(desk, labShot, 1400, Math.round(1400 * labBox.height / labBox.width), 0.8), "base64"));
-  await desk.close();
+
+  // Voir la lumière : plan en mode Éclairage avec courbes IL, et rendu sur une tête en plâtre (preset Rembrandt).
+  for (const language of LANGUAGES) {
+    await openApp(desk, base, `lang=${language}&preset=rembrandt-classic`);
+    await desk.evaluate(function () {
+      localStorage.setItem("lite-studio-render", JSON.stringify({ open: false, large: false, subject: "face", skin: "plaster", compare: false, framing: "portrait", exposure: 0 }));
+    });
+    if (!(await desk.locator("#lightViewToggle.active").count())) await desk.click("#lightViewToggle");
+    await desk.waitForTimeout(300);
+    if (!(await desk.locator("#lightContoursToggle.active").count())) await desk.click("#lightContoursToggle");
+    await desk.click("#renderToggle");
+    await desk.waitForTimeout(4500);
+    const stage = await desk.locator("#stageCanvasWrap").boundingBox();
+    const shot = await desk.screenshot({ clip: stage });
+    const height = Math.round(1200 * stage.height / stage.width);
+    await fs.writeFile(path.join(LANDING, `light-${language}.webp`), Buffer.from(await toWebp(desk, shot, 1200, height, 0.82), "base64"));
+    await desk.click("#renderClose");
+  }  await desk.close();
 
   // Deux telephones : le plan, puis la bibliotheque ouverte.
   for (const language of LANGUAGES) {
@@ -125,7 +142,7 @@ async function main() {
     console.error(errors.join("\n"));
     process.exitCode = 1;
   }
-  console.log("Visuels du site regeneres : hero-scene, og/lite-studio, measure-*, mobile-*, labo.");
+  console.log("Visuels du site regeneres : hero-scene, og/lite-studio, measure-*, light-*, mobile-*, labo.");
 }
 
 main().catch(function (error) {
