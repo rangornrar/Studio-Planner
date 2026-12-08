@@ -10,15 +10,14 @@ import { MeshBVH, acceleratedRaycast } from "three-mesh-bvh";
 import { parseGlb } from "../src/light-preview/glb.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const SOURCE = path.join(ROOT, "src/light-preview/assets/LeePerrySmith.glb");
+const SOURCE = path.join(ROOT, "src/light-preview/assets/head-neutral.glb");
 const OUT = path.join(ROOT, "src/light-preview/assets/head-ao.bin");
 const RAYS = 192;
-const REACH = 0.08; // mètres, une fois la tête ramenée à 40 cm de haut
+const REACH = 0.08; // mètres
 
 const buffer = fs.readFileSync(SOURCE);
 const geometry = parseGlb(buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength));
-geometry.computeBoundingBox();
-const scale = 0.4 / (geometry.boundingBox.max.y - geometry.boundingBox.min.y);
+const scale = 1; // la tête est déjà en mètres (scripts/convert-makehuman-head.mjs)
 geometry.boundsTree = new MeshBVH(geometry);
 Mesh.prototype.raycast = acceleratedRaycast;
 const mesh = new Mesh(geometry, new MeshBasicMaterial());

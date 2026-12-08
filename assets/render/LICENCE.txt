@@ -1,5 +1,16 @@
-Tête 3D utilisée par la vue « Rendu sur le sujet » :
+Vue « Rendu sur le sujet » de LITE Studio — provenance et licences
 
-« Infinite, 3D Head Scan » de Lee Perry-Smith, sous licence Creative Commons Attribution 3.0 Unported
-(https://creativecommons.org/licenses/by/3.0/). Basé sur un travail disponible sur www.triplegangers.com.
-Fichiers repris de la distribution three.js (examples/models/gltf/LeePerrySmith), convertis et allégés.
+Tête 3D (head.glb, head-ao.bin)
+  Tirée du maillage de base de MakeHuman (makehuman/data/3dobjs/base.obj,
+  https://github.com/makehumancommunity/makehuman), placé dans le domaine public par ses auteurs
+  sous Creative Commons CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+  Visage générique : ce n'est le visage d'aucune personne réelle.
+  Recadrée (tête et cou), lissée et mise à l'échelle par scripts/convert-makehuman-head.mjs ;
+  occlusion précalculée par scripts/bake-head-ao.mjs.
+
+three.js (inclus dans js/light-preview.js)
+  Copyright © 2010-2026 three.js authors, licence MIT (texte complet en tête du script).
+
+Tables des lumières rectangulaires (ltc.bin)
+  Tirées de three.js (RectAreaLightTexturesLib, licence MIT), d'après « Real-Time Polygonal-Light
+  Shading with Linearly Transformed Cosines » (Heitz, Dupuy, Hill, Neubelt, 2016).

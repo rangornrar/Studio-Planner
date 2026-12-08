@@ -1,5 +1,0 @@
-Tête 3D utilisée par la vue « Rendu sur le sujet » :
-
-« Infinite, 3D Head Scan » de Lee Perry-Smith, sous licence Creative Commons Attribution 3.0 Unported
-(https://creativecommons.org/licenses/by/3.0/). Basé sur un travail disponible sur www.triplegangers.com.
-Fichiers repris de la distribution three.js (examples/models/gltf/LeePerrySmith), convertis et allégés.

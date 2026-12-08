@@ -89,8 +89,12 @@ gélatines, réflecteurs, drapeaux et cadres de diffusion. L'exposition est mesu
 avec un posemètre, avec une correction de ±2 IL.
 
 Le code est dans `src/light-preview/` (three.js) ; `npm run build:render` produit `js/light-preview.js`
-et `assets/render/`, chargés seulement à l'ouverture du rendu. Tête 3D : « Infinite, 3D Head Scan » de
-Lee Perry-Smith, CC BY 3.0 (crédit affiché dans la vue et dans `assets/render/LICENCE.txt`).
+et `assets/render/`, chargés seulement à l'ouverture du rendu (three.js, licence MIT, mention en tête du script).
+
+Tête 3D : tête neutre tirée du maillage de base de MakeHuman (CC0, domaine public ; ce n'est le visage
+d'aucune personne réelle), produite par `scripts/convert-makehuman-head.mjs` à partir de
+`makehuman/data/3dobjs/base.obj`, puis `scripts/bake-head-ao.mjs` pour l'occlusion. Provenance et licences :
+`src/light-preview/assets/LICENCE.txt`. Plâtre par défaut ; « Peau » applique une teinte unie.
 
 ## Mise en ligne
 

@@ -2559,7 +2559,7 @@
 
   // Vue « Rendu » : ouverte ou non, et ses réglages, retenus d'une visite à l'autre.
   function loadRenderPreference() {
-    const defaults = { open: false, large: false, subject: "face", skin: true, framing: "portrait", exposure: 0 };
+    const defaults = { open: false, large: false, subject: "face", skin: false, framing: "portrait", exposure: 0 };
     try {
       const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY_RENDER) || "null");
       return Object.assign(defaults, stored && typeof stored === "object" ? stored : {});

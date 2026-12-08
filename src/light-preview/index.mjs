@@ -54,7 +54,6 @@ import {
   Sprite,
   SpriteMaterial,
   SRGBColorSpace,
-  TextureLoader,
   UniformsLib,
   UVMapping,
   Vector2,
@@ -197,42 +196,23 @@ let headAssets = null;
 
 function loadHeadAssets() {
   if (headAssets) return headAssets;
-  const textures = new TextureLoader();
-  function texture(name, srgb) {
-    return new Promise(function (resolve) {
-      textures.load(new URL(name, ASSETS).href, function (tex) {
-        if (srgb) tex.colorSpace = SRGBColorSpace;
-        resolve(tex);
-      }, undefined, function () { resolve(null); });
-    });
-  }
   function bytes(name) {
     return fetch(new URL(name, ASSETS).href).then(function (response) {
       if (!response.ok) throw new Error(name + " introuvable");
       return response.arrayBuffer();
     });
   }
+  // Tête neutre en mètres, origine entre les yeux (MakeHuman, domaine public : voir assets/render/LICENCE.txt).
   headAssets = Promise.all([
     bytes("head.glb").then(parseGlb),
-    texture("head-color.jpg", true),
-    texture("head-normal.jpg", false),
     bytes("head-ao.bin").catch(function () { return null; })
   ]).then(function (parts) {
     const geometry = parts[0];
-    // Le scan (tête, cou, haut des épaules) est en unités arbitraires : on le ramène à 40 cm de haut,
-    // le sommet du crâne 12 cm au-dessus des yeux (l'origine du groupe est à hauteur des yeux).
-    geometry.computeBoundingBox();
-    const box = geometry.boundingBox;
-    const scale = 0.4 / (box.max.y - box.min.y);
-    const center = box.getCenter(new Vector3());
-    geometry.translate(-center.x, -box.max.y, -center.z);
-    geometry.scale(scale, scale, scale);
-    geometry.translate(0, 0.12, 0);
     geometry.computeBoundingSphere();
     const count = geometry.attributes.position.count;
-    const ao = parts[3] && parts[3].byteLength === count ? new Uint8Array(parts[3]) : new Uint8Array(count).fill(255);
+    const ao = parts[1] && parts[1].byteLength === count ? new Uint8Array(parts[1]) : new Uint8Array(count).fill(255);
     geometry.setAttribute("ao", new BufferAttribute(ao, 1, true));
-    return { geometry: geometry, color: parts[1], normal: parts[2] };
+    return { geometry: geometry };
   });
   return headAssets;
 }
@@ -409,7 +389,7 @@ function bounceProbe(context, sh) {
 // ---------------------------------------------------------------------------
 
 export function createLightPreview(container, options) {
-  const settings = Object.assign({ subject: "face", skin: true, exposure: 0, framing: "portrait" }, options || {});
+  const settings = Object.assign({ subject: "face", skin: false, exposure: 0, framing: "portrait" }, options || {});
   patchShaders();
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -444,8 +424,9 @@ export function createLightPreview(container, options) {
   floor.receiveShadow = true;
   stage.add(floor);
 
+  // Peau : teinte unie (pas de photo de visage), même transmission de lumière à la limite de l'ombre.
   const skin = new MeshPhysicalMaterial({
-    color: "#ffffff", roughness: 0.52, metalness: 0, specularIntensity: 0.55,
+    color: "#d9a58a", roughness: 0.5, metalness: 0, specularIntensity: 0.55,
     sheen: 0.35, sheenRoughness: 0.5, sheenColor: new Color("#f3c9b4")
   });
   const plaster = new MeshStandardMaterial({ color: "#d8d4ce", roughness: 0.9, metalness: 0 });
@@ -460,9 +441,6 @@ export function createLightPreview(container, options) {
   let areaLights = false;
   const tables = loadAreaLightTables().then(function (ok) { areaLights = ok; });
   const headReady = loadHeadAssets().then(function (assets) {
-    skin.map = assets.color;
-    skin.normalMap = assets.normal;
-    skin.needsUpdate = true;
     head = new Mesh(assets.geometry, settings.skin ? skin : plaster);
     head.castShadow = true;
     head.receiveShadow = true;

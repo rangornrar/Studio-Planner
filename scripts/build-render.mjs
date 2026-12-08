@@ -1,5 +1,5 @@
 // Construit la vue « Rendu sur le sujet » : js/light-preview.js (three.js compris, minifié)
-// et ses fichiers dans assets/render/ (tête 3D et textures, voir src/light-preview/assets/LICENCE-tete.txt).
+// et ses fichiers dans assets/render/ (tête 3D, voir src/light-preview/assets/LICENCE.txt).
 // Usage : npm run build:render
 import { build } from "esbuild";
 import fs from "node:fs/promises";
@@ -10,6 +10,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE = path.join(ROOT, "src/light-preview");
 const ASSETS = path.join(ROOT, "assets/render");
 
+// Licence MIT de three.js recopiée en tête du script (la licence exige de garder la mention de copyright).
+const threeLicence = (await fs.readFile(path.join(ROOT, "node_modules/three/LICENSE"), "utf8")).trim().replace(/\*\//g, "* /");
+
 await build({
   entryPoints: [path.join(SOURCE, "index.mjs")],
   outfile: path.join(ROOT, "js/light-preview.js"),
@@ -18,15 +21,16 @@ await build({
   minify: true,
   target: ["es2020"],
   legalComments: "none",
-  banner: { js: "// LITE Studio : rendu sur le sujet. Généré par npm run build:render depuis src/light-preview (three.js, licence MIT)." }
+  banner: {
+    js: "// LITE Studio : rendu sur le sujet. Généré par npm run build:render depuis src/light-preview.\n" +
+      "/*! Contient three.js (https://threejs.org) :\n\n" + threeLicence + "\n*/"
+  }
 });
 
 await fs.mkdir(ASSETS, { recursive: true });
 const copies = [
-  ["LeePerrySmith.glb", "head.glb"],
-  ["Map-COL.jpg", "head-color.jpg"],
-  ["Infinite-Level_02_Tangent_SmoothUV.jpg", "head-normal.jpg"],
-  ["LICENCE-tete.txt", "LICENCE.txt"],
+  ["head-neutral.glb", "head.glb"],
+  ["LICENCE.txt", "LICENCE.txt"],
   ["head-ao.bin", "head-ao.bin"]
 ];
 for (const [from, to] of copies) await fs.copyFile(path.join(SOURCE, "assets", from), path.join(ASSETS, to));
