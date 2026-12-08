@@ -17,7 +17,7 @@
     import { createLightPreview } from "./js/light-preview.js";
     let preview = null;
     let pending = null;
-    let settings = { subject: "face", skin: false, framing: "portrait", exposure: 0 };
+    let settings = { subject: "face", skin: "plaster", compare: false, framing: "portrait", exposure: 0 };
     function notify(message) {
       try { if (window.AndroidRender) window.AndroidRender.onMessage(message); } catch (error) { /* rien */ }
     }

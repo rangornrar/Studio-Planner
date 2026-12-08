@@ -58,7 +58,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css?v=4.1">
-  <link rel="stylesheet" href="css/simple-studio.css?v=4.2">
+  <link rel="stylesheet" href="css/simple-studio.css?v=4.3">
   <link rel="stylesheet" href="css/photo-lab.css?v=4.1">
 </head>
 
@@ -268,9 +268,15 @@
                 <button type="button" data-render-subject="face" aria-pressed="true">Visage</button>
                 <button type="button" data-render-subject="objects" aria-pressed="false">Objets</button>
               </div>
-              <div class="render-seg" role="group" id="renderSkinGroup">
-                <button type="button" data-render-skin="1" aria-pressed="true">Peau</button>
-                <button type="button" data-render-skin="0" aria-pressed="false">Plâtre</button>
+              <div class="render-seg render-tones" role="group" id="renderSkinGroup" aria-label="Teinte du visage">
+                <button type="button" data-render-skin="plaster" aria-pressed="true">Plâtre</button>
+                <button type="button" class="render-tone" data-render-skin="tone1" style="--tone:#f3d5c3" aria-pressed="false"></button>
+                <button type="button" class="render-tone" data-render-skin="tone2" style="--tone:#e6b99d" aria-pressed="false"></button>
+                <button type="button" class="render-tone" data-render-skin="tone3" style="--tone:#cf9a77" aria-pressed="false"></button>
+                <button type="button" class="render-tone" data-render-skin="tone4" style="--tone:#b07650" aria-pressed="false"></button>
+                <button type="button" class="render-tone" data-render-skin="tone5" style="--tone:#7d5034" aria-pressed="false"></button>
+                <button type="button" class="render-tone" data-render-skin="tone6" style="--tone:#4f3122" aria-pressed="false"></button>
+                <button type="button" data-render-compare aria-pressed="false">Comparer</button>
               </div>
               <div class="render-seg" role="group" id="renderFramingGroup">
                 <button type="button" data-render-framing="portrait" aria-pressed="true">Portrait</button>
@@ -391,10 +397,10 @@
     </section>
   </div>
 
-  <script src="js/studio-locales.js?v=4.6" defer></script>
+  <script src="js/studio-locales.js?v=4.7" defer></script>
   <script src="js/studio-models.js?v=3.5" defer></script>
   <script src="js/light-field.js?v=1.2" defer></script>
-  <script src="js/simple-studio.js?v=4.6" defer></script>
+  <script src="js/simple-studio.js?v=4.7" defer></script>
   <script type="module" src="js/photo-lab-ui.mjs?v=3.3"></script>
   <dialog class="gear-dialog" id="gearDialog" aria-labelledby="gearDialogTitle">
     <div class="gear-dialog-head">

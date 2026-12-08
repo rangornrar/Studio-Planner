@@ -86,6 +86,26 @@ const MAX_AREA_LIGHTS = 4;
 // Éclairement visé sur le visage quand l'exposition est automatique (unités three.js, rendu linéaire).
 const TARGET_ILLUMINANCE = Math.PI; // lecture incidente : un gris 18 % rendu en gris moyen
 const ROOM_HEIGHT = 3.2;
+// Teintes de peau (albédo, sRGB), de très claire à très foncée : pour juger un éclairage sur chaque carnation.
+// Même brillance et même transmission pour toutes ; l'exposition reste celle du posemètre (incidente),
+// comme en séance : une peau foncée rend donc plus sombre à réglage égal.
+export const SKIN_TONES = {
+  tone1: "#f3d5c3",
+  tone2: "#e6b99d",
+  tone3: "#cf9a77",
+  tone4: "#b07650",
+  tone5: "#7d5034",
+  tone6: "#4f3122"
+};
+// Comparaison : trois têtes côte à côte, même lumière, même exposition.
+const COMPARE_TONES = ["tone2", "tone4", "tone6"];
+const COMPARE_SPACING = 0.24;
+// Ancien réglage (vrai/faux) → teinte.
+function toneOf(value) {
+  if (value === true) return "tone3";
+  if (typeof value === "string" && SKIN_TONES[value]) return value;
+  return "plaster";
+}
 const CYCLO_RADIUS = 0.6;
 
 // ---------------------------------------------------------------------------
@@ -389,7 +409,7 @@ function bounceProbe(context, sh) {
 // ---------------------------------------------------------------------------
 
 export function createLightPreview(container, options) {
-  const settings = Object.assign({ subject: "face", skin: false, exposure: 0, framing: "portrait" }, options || {});
+  const settings = Object.assign({ subject: "face", skin: "plaster", compare: false, exposure: 0, framing: "portrait" }, options || {});
   patchShaders();
   const renderer = new WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: false });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -424,14 +444,25 @@ export function createLightPreview(container, options) {
   floor.receiveShadow = true;
   stage.add(floor);
 
-  // Peau : teinte unie (pas de photo de visage), même transmission de lumière à la limite de l'ombre.
-  const skin = new MeshPhysicalMaterial({
-    color: "#d9a58a", roughness: 0.5, metalness: 0, specularIntensity: 0.55,
-    sheen: 0.35, sheenRoughness: 0.5, sheenColor: new Color("#f3c9b4")
-  });
+  // Peau : teinte unie (pas de photo de visage), lumière transmise à la limite de l'ombre, léger velouté.
+  const skins = {};
+  function skinMaterial(tone) {
+    if (!skins[tone]) {
+      const material = new MeshPhysicalMaterial({
+        color: SKIN_TONES[tone], roughness: 0.5, metalness: 0, specularIntensity: 0.55,
+        sheen: 0.35, sheenRoughness: 0.5, sheenColor: new Color("#f3c9b4")
+      });
+      patchSubjectMaterial(material, true);
+      if (envTarget) material.envMap = envTarget.texture;
+      skins[tone] = material;
+    }
+    return skins[tone];
+  }
   const plaster = new MeshStandardMaterial({ color: "#d8d4ce", roughness: 0.9, metalness: 0 });
-  patchSubjectMaterial(skin, true);
   patchSubjectMaterial(plaster, false);
+  function headMaterial(tone) {
+    return tone === "plaster" ? plaster : skinMaterial(tone);
+  }
   const person = new Group();
   const headHolder = new Group();
   person.add(headHolder);
@@ -440,11 +471,17 @@ export function createLightPreview(container, options) {
   // Sans les tables (fichier absent), les grandes sources restent de simples spots.
   let areaLights = false;
   const tables = loadAreaLightTables().then(function (ok) { areaLights = ok; });
+  // Une tête, ou trois pour la comparaison des teintes (même géométrie).
+  let heads = [];
   const headReady = loadHeadAssets().then(function (assets) {
-    head = new Mesh(assets.geometry, settings.skin ? skin : plaster);
-    head.castShadow = true;
-    head.receiveShadow = true;
-    headHolder.add(head);
+    heads = [0, 1, 2].map(function () {
+      const mesh = new Mesh(assets.geometry, plaster);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      headHolder.add(mesh);
+      return mesh;
+    });
+    head = heads[0];
   }).catch(function () {
     // Sans le scan, une tête simple garde la vue utilisable.
     head = new Mesh(withAo(new SphereGeometry(0.1, 48, 32), 255), plaster);
@@ -452,6 +489,7 @@ export function createLightPreview(container, options) {
     head.castShadow = true;
     head.receiveShadow = true;
     headHolder.add(head);
+    heads = [head];
   });
   const ready = Promise.all([headReady, tables]);
   scene.add(person);
@@ -515,7 +553,7 @@ export function createLightPreview(container, options) {
   }
 
   function reflective() {
-    const list = [skin, plaster];
+    const list = [plaster].concat(Object.keys(skins).map(function (tone) { return skins[tone]; }));
     products.traverse(function (child) { if (child.material) list.push(child.material); });
     return list;
   }
@@ -625,7 +663,18 @@ export function createLightPreview(container, options) {
       person.position.set(subject.x, subject.faceZ, subject.y);
       person.rotation.set(0, yaw, 0);
       person.scale.setScalar(subject.kind === "child" ? 0.82 : 1);
-      if (head) head.material = settings.skin ? skin : plaster;
+      const compare = Boolean(settings.compare) && heads.length === 3;
+      heads.forEach(function (mesh, i) {
+        if (compare) {
+          mesh.visible = true;
+          mesh.position.set((i - 1) * COMPARE_SPACING, 0, 0);
+          mesh.material = headMaterial(COMPARE_TONES[i]);
+        } else {
+          mesh.visible = i === 0;
+          mesh.position.set(0, 0, 0);
+          mesh.material = headMaterial(toneOf(settings.skin));
+        }
+      });
     } else {
       products.position.set(subject.x, tableZ, subject.y);
       products.rotation.set(0, yaw, 0);
@@ -741,7 +790,9 @@ export function createLightPreview(container, options) {
     camera.position.set(cam.x, cam.z, cam.y);
     camera.lookAt(target);
     const distance = camera.position.distanceTo(target);
-    const frame = isFace ? (settings.framing === "bust" ? 0.5 : 0.33) : 0.6;
+    let frame = isFace ? (settings.framing === "bust" ? 0.5 : 0.33) : 0.6;
+    // Comparaison : les trois têtes tiennent en largeur.
+    if (isFace && settings.compare) frame = Math.max(frame, (COMPARE_SPACING * 2 + 0.3) / Math.max(0.5, camera.aspect));
     camera.fov = 2 * Math.atan(frame / 2 / distance) / DEG;
     camera.updateProjectionMatrix();
 

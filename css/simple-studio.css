@@ -3313,3 +3313,28 @@ html[dir="rtl"] .render-monitor {
     height: 58vh;
   }
 }
+
+/* Teintes de peau du rendu : pastilles de couleur, la sélection cerclée d'ambre. */
+.render-seg button.render-tone {
+  min-width: 30px;
+  padding: 0 6px;
+}
+
+.render-seg button.render-tone::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.render-seg button.render-tone[aria-pressed="true"]::before {
+  box-shadow: 0 0 0 2px var(--bg, #121316), 0 0 0 4px rgba(242, 166, 90, 0.95);
+}
+
+.render-seg button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

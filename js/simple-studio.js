@@ -2559,10 +2559,13 @@
 
   // Vue « Rendu » : ouverte ou non, et ses réglages, retenus d'une visite à l'autre.
   function loadRenderPreference() {
-    const defaults = { open: false, large: false, subject: "face", skin: false, framing: "portrait", exposure: 0 };
+    const defaults = { open: false, large: false, subject: "face", skin: "plaster", compare: false, framing: "portrait", exposure: 0 };
     try {
       const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY_RENDER) || "null");
-      return Object.assign(defaults, stored && typeof stored === "object" ? stored : {});
+      const merged = Object.assign(defaults, stored && typeof stored === "object" ? stored : {});
+      // Ancien réglage Peau/Plâtre (vrai/faux) → teinte.
+      if (typeof merged.skin !== "string") merged.skin = merged.skin ? "tone3" : "plaster";
+      return merged;
     } catch (error) {
       return defaults;
     }
@@ -5221,6 +5224,7 @@
       lightPreview = module.createLightPreview(refs.renderView, {
         subject: state.render.subject,
         skin: state.render.skin,
+        compare: state.render.compare,
         framing: state.render.framing,
         exposure: state.render.exposure / 3
       });
@@ -5299,11 +5303,26 @@
       button.setAttribute("aria-pressed", value === render.subject ? "true" : "false");
     });
     refs.renderMonitor.querySelectorAll("[data-render-skin]").forEach(function (button) {
-      const value = button.getAttribute("data-render-skin") === "1";
-      button.textContent = getUiCopy(value ? "renderSkin" : "renderPlaster");
-      button.setAttribute("aria-pressed", value === render.skin ? "true" : "false");
+      const value = button.getAttribute("data-render-skin");
+      if (value === "plaster") {
+        button.textContent = getUiCopy("renderPlaster");
+      } else {
+        // Pastille : le nom de la teinte pour les lecteurs d'écran et au survol.
+        const name = getUiCopy("renderTone" + value.slice(4));
+        button.setAttribute("aria-label", name);
+        button.title = name;
+      }
+      button.setAttribute("aria-pressed", !render.compare && value === render.skin ? "true" : "false");
       button.disabled = render.subject !== "face";
     });
+    refs.renderMonitor.querySelectorAll("[data-render-compare]").forEach(function (button) {
+      button.textContent = getUiCopy("renderCompare");
+      button.title = getUiCopy("renderCompareHint");
+      button.setAttribute("aria-pressed", render.compare ? "true" : "false");
+      button.disabled = render.subject !== "face";
+    });
+    const toneGroup = document.getElementById("renderSkinGroup");
+    if (toneGroup) toneGroup.setAttribute("aria-label", getUiCopy("renderSkin"));
     refs.renderMonitor.querySelectorAll("[data-render-framing]").forEach(function (button) {
       const value = button.getAttribute("data-render-framing");
       button.textContent = getUiCopy(value === "bust" ? "renderBust" : "renderPortrait");
@@ -5332,6 +5351,7 @@
         lightPreview.set({
           subject: state.render.subject,
           skin: state.render.skin,
+          compare: state.render.compare,
           framing: state.render.framing,
           exposure: state.render.exposure / 3
         });
@@ -5361,7 +5381,9 @@
         const framing = event.target.closest("[data-render-framing]");
         const exposure = event.target.closest("[data-render-exposure]");
         if (subject) setRenderOption({ subject: subject.getAttribute("data-render-subject") });
-        if (skin) setRenderOption({ skin: skin.getAttribute("data-render-skin") === "1" });
+        const compare = event.target.closest("[data-render-compare]");
+        if (skin) setRenderOption({ skin: skin.getAttribute("data-render-skin"), compare: false });
+        if (compare) setRenderOption({ compare: !state.render.compare });
         if (framing) setRenderOption({ framing: framing.getAttribute("data-render-framing") });
         if (exposure) {
           const step = exposure.getAttribute("data-render-exposure") === "1" ? 1 : -1;
