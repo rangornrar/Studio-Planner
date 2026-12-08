@@ -58,7 +58,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="preload" href="fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/fonts.css?v=4.1">
-  <link rel="stylesheet" href="css/simple-studio.css?v=4.3">
+  <link rel="stylesheet" href="css/simple-studio.css?v=4.4">
   <link rel="stylesheet" href="css/photo-lab.css?v=4.1">
 </head>
 
@@ -109,6 +109,8 @@
             <button class="menu-item" id="actionGearList" type="button" data-menu-action="gear-list">Liste du matériel</button>
             <hr class="menu-separator">
             <button class="menu-item" id="actionOnboarding" type="button" data-menu-action="onboarding">Guide de démarrage</button>
+            <a class="menu-item" id="linkLegal" href="mentions-legales.html" data-legal-page="mentions-legales.html">Mentions légales</a>
+            <a class="menu-item" id="linkPrivacy" href="confidentialite.html" data-legal-page="confidentialite.html">Confidentialité</a>
             <button class="menu-item menu-item-danger" id="actionReset" type="button" data-menu-action="reset">Vider le plateau</button>
             <button class="menu-item" id="actionInstall" type="button" data-menu-action="install" hidden>Installer l'application</button>
           </div>
@@ -397,10 +399,10 @@
     </section>
   </div>
 
-  <script src="js/studio-locales.js?v=4.7" defer></script>
+  <script src="js/studio-locales.js?v=4.8" defer></script>
   <script src="js/studio-models.js?v=3.5" defer></script>
   <script src="js/light-field.js?v=1.2" defer></script>
-  <script src="js/simple-studio.js?v=4.7" defer></script>
+  <script src="js/simple-studio.js?v=4.8" defer></script>
   <script type="module" src="js/photo-lab-ui.mjs?v=3.3"></script>
   <dialog class="gear-dialog" id="gearDialog" aria-labelledby="gearDialogTitle">
     <div class="gear-dialog-head">

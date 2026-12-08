@@ -15,6 +15,7 @@ const PUBLIC = [
   "*.html",
   "manifest.webmanifest",
   "robots.txt",
+  ".htaccess",
   "sitemap.xml",
   "en", "es", "de", "ar",
   "presets",

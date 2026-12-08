@@ -3,12 +3,15 @@
 Issus de l'audit du 8 décembre 2026 (document « Audit LITE Studio — site web et appli Android »).
 Numéros entre parenthèses = constats de l'audit.
 
-## Sprint 1 — Site à jour et en règle (1 j)
-- [ ] PR vers `main` des 14 commits de `refonte-graphique-labo-photo` (1)
-- [ ] Mentions légales et confidentialité, 5 langues, pied de page (3)
-- [ ] Image du Labo photo (404), dossier `Claude outputs/`, branches anciennes (8, 16)
-- [ ] `.htaccess` : compression et cache (14)
-- [ ] Patrick : déploiement, Search Console, sitemap (9)
+## Sprint 1 — Site à jour et en règle (1 j) — fait le 8 décembre 2026
+- [x] PR vers `main` de `refonte-graphique-labo-photo` (1)
+- [x] Mentions légales et confidentialité, 5 langues, pied de page et menu Fichier de l'appli (3) — éditeur : particulier non professionnel, hébergeur LWS
+- [x] Image du Labo photo (404) déplacée dans `assets/photo-lab/`, dossier `Claude outputs/` supprimé (8, 16)
+- [ ] Patrick : supprimer les branches GitHub `audit/nettoyage` et `v1.0.2` (déjà fusionnées ; suppression refusée depuis l'environnement de Claude) (16)
+- [x] `.htaccess` : compression, cache, en-têtes de sécurité (14)
+- [x] Nombre de presets (54) et date du plan du site corrigés
+- [x] Documentation à jour : README (5 langues), `docs/ARCHITECTURE.md`, ce fichier ; appli Android : README, `PROJECT.md`, `docs/PLAN_RECETTE.md`
+- [ ] Patrick : déployer `a-mettre-en-ligne` (avec `.htaccess`), vérifier la compression, Search Console + sitemap (9)
 
 ## Sprint 2 — Chaîne Play Store (2 j)
 - [ ] Patrick : clé d'envoi sauvegardée, secret GitHub (2)

@@ -2923,12 +2923,17 @@
       refs.redoButton.setAttribute("aria-label", getUiCopy("redo"));
       refs.redoButton.title = getUiCopy("redoTitle");
     }
-    [["actionShareLink", "copyLink"], ["actionShare", "shareMenu"], ["actionProjects", "myProjects"], ["actionNewProject", "newProject"], ["actionSheet", "sheet"], ["actionInstall", "install"], ["projectsDialogTitle", "myProjects"], ["projectsNewButton", "newProject"], ["projectsCloseButton", "dialogClose"], ["sheetDialogTitle", "sheetTitle"], ["sheetPrintButton", "sheetPrint"], ["sheetCloseButton", "dialogClose"], ["shareButtonLabel", "share"], ["libraryHint", "libraryHint"], ["actionOnboarding", "onbMenu"], ["onboardingTitle", "onbTitle"], ["onboardingIntro", "onbIntro"], ["onb1Title", "onb1Title"], ["onb1Text", "onb1Text"], ["onb2Title", "onb2Title"], ["onb2Text", "onb2Text"], ["onb3Title", "onb3Title"], ["onb3Text", "onb3Text"], ["onboardingPreset", "onbPreset"], ["onboardingStart", "onbStart"], ["actionSaveProject", "saveProject"], ["actionOpenProject", "openProject"], ["actionGearList", "gearList"], ["gearCloseButton", "gearClose"]].forEach(function (pair) {
+    [["actionShareLink", "copyLink"], ["actionShare", "shareMenu"], ["actionProjects", "myProjects"], ["actionNewProject", "newProject"], ["actionSheet", "sheet"], ["actionInstall", "install"], ["projectsDialogTitle", "myProjects"], ["projectsNewButton", "newProject"], ["projectsCloseButton", "dialogClose"], ["sheetDialogTitle", "sheetTitle"], ["sheetPrintButton", "sheetPrint"], ["sheetCloseButton", "dialogClose"], ["shareButtonLabel", "share"], ["libraryHint", "libraryHint"], ["actionOnboarding", "onbMenu"], ["onboardingTitle", "onbTitle"], ["onboardingIntro", "onbIntro"], ["onb1Title", "onb1Title"], ["onb1Text", "onb1Text"], ["onb2Title", "onb2Title"], ["onb2Text", "onb2Text"], ["onb3Title", "onb3Title"], ["onb3Text", "onb3Text"], ["onboardingPreset", "onbPreset"], ["onboardingStart", "onbStart"], ["actionSaveProject", "saveProject"], ["actionOpenProject", "openProject"], ["actionGearList", "gearList"], ["gearCloseButton", "gearClose"], ["linkLegal", "legalLink"], ["linkPrivacy", "privacyLink"]].forEach(function (pair) {
       const element = document.getElementById(pair[0]);
       if (element) element.textContent = getUiCopy(pair[1]);
     });
     document.querySelectorAll(".gear-dialog-close").forEach(function (button) {
       button.setAttribute("aria-label", getUiCopy("dialogClose"));
+    });
+    // Pages légales dans la langue choisie (le français est à la racine du site).
+    document.querySelectorAll("[data-legal-page]").forEach(function (link) {
+      const language = state.language || "fr";
+      link.href = (language === "fr" ? "" : language + "/") + link.getAttribute("data-legal-page");
     });
     if (typeof syncProjectUi === "function" && refs.projectTitleName) syncProjectUi();
     if (refs.emptyState) {
