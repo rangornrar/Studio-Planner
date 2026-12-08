@@ -1,12 +1,41 @@
 (function () {
+  // Adresse de ce script : la vue « Rendu » (module chargé à la demande) est rangée à côté.
+  const SCRIPT_URL = document.currentScript && document.currentScript.src ? document.currentScript.src : new URL("js/simple-studio.js", document.baseURI).href;
   const StudioModels = window.LiteStudioModels;
   const { LANGUAGE_OPTIONS, LOCALES, LOCALE_CODES, TYPE_LABEL_TRANSLATIONS, SHORT_LABEL_KEYS, SHORT_LABEL_TRANSLATIONS, PRESET_TOKEN_TRANSLATIONS, UI_COPY, COLOR_NOUN_TRANSLATIONS, COLOR_MODIFIER_TRANSLATIONS } = window.LiteStudioLocales;
+  // Taille du studio : 8 x 6 m par défaut ; un plateau peut avoir la sienne (champ « studio » du plateau,
+  // « s » dans le lien), partagée avec l'appli Android.
   const STUDIO = {
     width: 8,
     depth: 6,
     backdropDepth: 0.75,
     backdropHeight: 2.8
   };
+  const DEFAULT_STUDIO = { width: 8, depth: 6, backdropDepth: 0.75 };
+
+  function isDefaultStudio() {
+    return STUDIO.width === DEFAULT_STUDIO.width && STUDIO.depth === DEFAULT_STUDIO.depth && STUDIO.backdropDepth === DEFAULT_STUDIO.backdropDepth;
+  }
+
+  // Applique une taille de studio valide (1,5 à 30 m), sinon revient au studio par défaut.
+  function applyStudio(dims) {
+    const width = dims && Number(dims.width);
+    const depth = dims && Number(dims.depth);
+    if (!(width >= 1.5 && width <= 30 && depth >= 1.5 && depth <= 30)) {
+      STUDIO.width = DEFAULT_STUDIO.width;
+      STUDIO.depth = DEFAULT_STUDIO.depth;
+      STUDIO.backdropDepth = DEFAULT_STUDIO.backdropDepth;
+      return;
+    }
+    const backdrop = Number(dims.backdropDepth);
+    STUDIO.width = Math.round(width * 100) / 100;
+    STUDIO.depth = Math.round(depth * 100) / 100;
+    STUDIO.backdropDepth = backdrop >= 0 && backdrop <= depth / 2 ? backdrop : Math.min(0.75, depth / 4);
+  }
+
+  function studioSnapshot() {
+    return isDefaultStudio() ? undefined : { width: STUDIO.width, depth: STUDIO.depth, backdropDepth: STUDIO.backdropDepth };
+  }
 
   const PLAN_CORNER_RADIUS = 8;
   let planLabelQueue = [];
@@ -14,6 +43,9 @@
   const STORAGE_KEY_LANGUAGE = "lite-studio-language";
   const STORAGE_KEY_CUSTOM_PRESETS = "lite-studio-custom-presets";
   const STORAGE_KEY_INSET_COLLAPSED = "lite-studio-inset-collapsed";
+  const STORAGE_KEY_RENDER = "lite-studio-render";
+  const STORAGE_KEY_LIGHT_VIEW = "lite-studio-light-view";
+  const STORAGE_KEY_LIGHT_CONTOURS = "lite-studio-light-contours";
   const STORAGE_KEY_SCENE = "lite-studio-scene";
   const HISTORY_LIMIT = 100;
   // Historique de la scene : chaque etat stable (hors glisser en cours) est un
@@ -749,6 +781,342 @@
       height: 0.05,
       shape: "rect"
     },
+    "obj-box-black": {
+      family: "table",
+      typeLabel: "Boîte noire",
+      shortLabel: "60 cm",
+      sizeLabel: "60 x 60 cm",
+      heightLabel: "H 60 cm",
+      description: "Grosse boîte noire (cube, assise, support)",
+      width: 0.6,
+      depth: 0.6,
+      height: 0.6,
+      shape: "rect"
+    },
+    "obj-box-white": {
+      family: "table",
+      typeLabel: "Boîte blanche",
+      shortLabel: "60 cm",
+      sizeLabel: "60 x 60 cm",
+      heightLabel: "H 60 cm",
+      description: "Grosse boîte blanche (cube, assise, réflecteur bas)",
+      width: 0.6,
+      depth: 0.6,
+      height: 0.6,
+      shape: "rect"
+    },
+    "obj-box-black-long": {
+      family: "table",
+      typeLabel: "Boîte noire",
+      shortLabel: "100 cm",
+      sizeLabel: "100 x 50 cm",
+      heightLabel: "H 45 cm",
+      description: "Longue boîte noire",
+      width: 0.5,
+      depth: 1.0,
+      height: 0.45,
+      shape: "rect"
+    },
+    "obj-table-product": {
+      family: "table",
+      typeLabel: "Table produit",
+      shortLabel: "120 x 70",
+      sizeLabel: "120 x 70 cm",
+      heightLabel: "H 90 cm",
+      description: "Table de prise de vue produit avec fond courbe",
+      width: 0.7,
+      depth: 1.2,
+      height: 0.9,
+      shape: "rect"
+    },
+    "obj-window": {
+      family: "softbox",
+      typeLabel: "Fenêtre",
+      shortLabel: "120 cm",
+      sizeLabel: "120 x 130 cm",
+      heightLabel: "H 220 cm",
+      description: "Fenêtre : grande source douce naturelle",
+      width: 0.15,
+      depth: 1.2,
+      height: 2.2,
+      shape: "rect"
+    },
+    "obj-sheet": {
+      family: "vflat",
+      typeLabel: "Drap blanc",
+      shortLabel: "150 cm",
+      sizeLabel: "150 x 180 cm",
+      heightLabel: "H 200 cm",
+      description: "Drap blanc tendu : diffusion ou rebond",
+      width: 0.3,
+      depth: 1.5,
+      height: 2.0,
+      shape: "rect"
+    },
+    "obj-board-white": {
+      family: "vflat",
+      typeLabel: "Plaque blanche",
+      shortLabel: "100 x 100",
+      sizeLabel: "100 x 100 cm",
+      heightLabel: "H 100 cm",
+      description: "Plaque de polystyrène blanche : rebond",
+      width: 0.2,
+      depth: 1.0,
+      height: 1.0,
+      shape: "rect"
+    },
+    "obj-card-black": {
+      family: "flag",
+      typeLabel: "Carton noir",
+      shortLabel: "70 x 50",
+      sizeLabel: "70 x 50 cm",
+      heightLabel: "H 110 cm",
+      description: "Carton noir : coupe-flux ou débouchage négatif",
+      width: 0.2,
+      depth: 0.7,
+      height: 1.1,
+      shape: "rect"
+    },
+    "obj-lamp": {
+      family: "reflector",
+      typeLabel: "Lampe de bureau",
+      shortLabel: "30 cm",
+      sizeLabel: "30 x 30 cm",
+      heightLabel: "H 50 cm",
+      description: "Lampe de bureau : petite source continue",
+      width: 0.3,
+      depth: 0.3,
+      height: 0.5,
+      shape: "rect"
+    },
+    "flash-reflector-std": {
+      family: "reflector",
+      typeLabel: "Réflecteur standard",
+      shortLabel: "18 cm",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Tête flash avec réflecteur standard : lumière dure et directe",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-snoot": {
+      family: "reflector",
+      typeLabel: "Snoot",
+      shortLabel: "Conique",
+      sizeLabel: "Ø 6 cm",
+      heightLabel: "H 2.10 m",
+      description: "Tête flash avec snoot : petit faisceau rond, pour un accent ou un détail",
+      width: 0.26,
+      depth: 0.26,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-grid-20": {
+      family: "reflector",
+      typeLabel: "Grille nid d'abeille",
+      shortLabel: "20°",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Réflecteur avec grille 20° : faisceau serré, sans débord",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-grid-40": {
+      family: "reflector",
+      typeLabel: "Grille nid d'abeille",
+      shortLabel: "40°",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Réflecteur avec grille 40° : faisceau dirigé, bords doux",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-barndoors": {
+      family: "reflector",
+      typeLabel: "Volets coupe-flux",
+      shortLabel: "4 volets",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Réflecteur avec volets : découpe nette du faisceau",
+      width: 0.34,
+      depth: 0.34,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-gel-orange": {
+      family: "reflector",
+      typeLabel: "Gélatine",
+      shortLabel: "CTO orange",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Flash avec gélatine orange : lumière chaude (tungstène, coucher de soleil)",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-gel-blue": {
+      family: "reflector",
+      typeLabel: "Gélatine",
+      shortLabel: "CTB bleu",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Flash avec gélatine bleue : lumière froide (nuit, clair de lune)",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-gel-red": {
+      family: "reflector",
+      typeLabel: "Gélatine",
+      shortLabel: "Rouge",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Flash avec gélatine rouge : effet couleur sur le fond ou en contre",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-gel-teal": {
+      family: "reflector",
+      typeLabel: "Gélatine",
+      shortLabel: "Cyan",
+      sizeLabel: "Ø 18 cm",
+      heightLabel: "H 2.10 m",
+      description: "Flash avec gélatine cyan : complément de l'orange (teal & orange)",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "circle"
+    },
+    "flash-background": {
+      family: "reflector",
+      typeLabel: "Réflecteur de fond",
+      shortLabel: "Bol large",
+      sizeLabel: "Ø 30 cm",
+      heightLabel: "H 60 cm",
+      description: "Tête basse avec réflecteur large, pour éclairer le fond",
+      width: 0.4,
+      depth: 0.4,
+      height: 0.6,
+      shape: "circle"
+    },
+    "speedlight": {
+      family: "reflector",
+      typeLabel: "Flash cobra",
+      shortLabel: "Sur pied",
+      sizeLabel: "8 x 7 cm",
+      heightLabel: "H 1.90 m",
+      description: "Flash cobra sur pied avec rotule, nu ou derrière un modeleur",
+      width: 0.2,
+      depth: 0.2,
+      height: 1.9,
+      shape: "circle"
+    },
+    "ringflash": {
+      family: "reflector",
+      typeLabel: "Flash annulaire",
+      shortLabel: "20 cm",
+      sizeLabel: "Ø 20 cm",
+      heightLabel: "H 1.60 m",
+      description: "Flash circulaire autour de l'objectif : lumière frontale presque sans ombre",
+      width: 0.3,
+      depth: 0.3,
+      height: 1.6,
+      shape: "circle"
+    },
+    "cob-led-100": {
+      family: "reflector",
+      typeLabel: "COB LED",
+      shortLabel: "100 W",
+      sizeLabel: "22 x 22 cm",
+      heightLabel: "H 2.00 m",
+      description: "Petite LED continue à monture Bowens, légère",
+      width: 0.26,
+      depth: 0.26,
+      height: 2.0,
+      shape: "circle"
+    },
+    "cob-led-1200": {
+      family: "reflector",
+      typeLabel: "COB LED",
+      shortLabel: "1200 W",
+      sizeLabel: "40 x 40 cm",
+      heightLabel: "H 2.30 m",
+      description: "LED continue très puissante, remplace un HMI",
+      width: 0.42,
+      depth: 0.42,
+      height: 2.3,
+      shape: "circle"
+    },
+    "tungsten-800": {
+      family: "reflector",
+      typeLabel: "Mandarine",
+      shortLabel: "800 W",
+      sizeLabel: "25 x 20 cm",
+      heightLabel: "H 2.10 m",
+      description: "Projecteur tungstène à face ouverte avec volets : lumière chaude et dure",
+      width: 0.3,
+      depth: 0.3,
+      height: 2.1,
+      shape: "rect"
+    },
+    "led-panel-mini": {
+      family: "softbox",
+      typeLabel: "Panneau LED",
+      shortLabel: "Mini",
+      sizeLabel: "15 x 10 cm",
+      heightLabel: "H 1.70 m",
+      description: "Petit panneau LED sur batterie, pour un accent ou une lumière d'appoint",
+      width: 0.24,
+      depth: 0.24,
+      height: 1.7,
+      shape: "rect"
+    },
+    "led-panel-mat60x120": {
+      family: "softbox",
+      typeLabel: "Tapis LED souple",
+      shortLabel: "60 x 120",
+      sizeLabel: "60 x 120 cm",
+      heightLabel: "H 2.00 m",
+      description: "Tapis LED souple avec diffuseur : grande source douce continue",
+      width: 0.35,
+      depth: 0.7,
+      height: 2.0,
+      shape: "rect"
+    },
+    "led-panel-kino4x120": {
+      family: "softbox",
+      typeLabel: "Banc de tubes",
+      shortLabel: "4 x 120",
+      sizeLabel: "120 x 60 cm",
+      heightLabel: "H 2.00 m",
+      description: "Quatre tubes en caisson (type Kino Flo) : lumière douce et régulière",
+      width: 0.35,
+      depth: 0.7,
+      height: 2.0,
+      shape: "rect"
+    },
+    "tube-30": {
+      family: "striplight",
+      typeLabel: "Tube LED",
+      shortLabel: "30 cm",
+      sizeLabel: "30 cm",
+      heightLabel: "H 1.40 m",
+      description: "Tube LED très court, pour un liseré ou un accent",
+      width: 0.2,
+      depth: 0.3,
+      height: 1.4,
+      shape: "rect"
+    },
     "table-120": {
       family: "table",
       typeLabel: "Table",
@@ -1085,13 +1453,23 @@
         },
         {
           title: "Sources dirigées",
-          description: "Modeleurs plus précis, flashs et projecteurs.",
-          variants: ["strip-30x120", "strip-40x140", "beauty-dish-55", "beauty-dish-70", "flash-head-compact", "flash-head-pro", "cob-led-300", "cob-led-600", "hmi-1200", "fresnel-200", "fresnel-650", "projector-19", "projector-36"]
+          description: "Flashs, cobras, beauty dish, strips et projecteurs.",
+          variants: ["strip-30x120", "strip-40x140", "beauty-dish-55", "beauty-dish-70", "flash-head-compact", "flash-head-pro", "speedlight", "ringflash", "projector-19", "projector-36"]
         },
         {
-          title: "LED et accessoires",
-          description: "Panneaux, tubes et ring light.",
-          variants: ["led-panel-1x1", "led-panel-1x2", "tube-60", "tube-120", "tube-240", "ringlight-45"]
+          title: "Accessoires de flash",
+          description: "Réflecteur, snoot, grilles, volets, gélatines et réflecteur de fond.",
+          variants: ["flash-reflector-std", "flash-snoot", "flash-grid-20", "flash-grid-40", "flash-barndoors", "flash-gel-orange", "flash-gel-blue", "flash-gel-red", "flash-gel-teal", "flash-background"]
+        },
+        {
+          title: "Lumière continue",
+          description: "LED COB, Fresnel, mandarine et HMI.",
+          variants: ["cob-led-100", "cob-led-300", "cob-led-600", "cob-led-1200", "fresnel-200", "fresnel-650", "tungsten-800", "hmi-1200"]
+        },
+        {
+          title: "Panneaux et tubes LED",
+          description: "Panneaux, tapis souples, tubes et ring light.",
+          variants: ["led-panel-mini", "led-panel-1x1", "led-panel-1x2", "led-panel-mat60x120", "led-panel-kino4x120", "tube-30", "tube-60", "tube-120", "tube-240", "ringlight-45"]
         }
       ]
     },
@@ -1144,11 +1522,75 @@
           title: "Plateau",
           description: "Aides de travail et accessoires volumineux.",
           variants: ["cart-rolling", "ladder-small", "mirror-standing"]
+        },
+        {
+          title: "Objets du quotidien",
+          description: "Boîtes, table produit, fenêtre, drap, plaque, carton et lampe : ce que vous avez sous la main.",
+          variants: ["obj-box-black", "obj-box-white", "obj-box-black-long", "obj-table-product", "obj-window", "obj-sheet", "obj-board-white", "obj-card-black", "obj-lamp"]
         }
       ]
     }
   ];
   const STUDIO_PRESET_CATEGORIES = [
+    {
+      id: "classics",
+      label: "Schémas classiques",
+      description: "Les schémas de base du portrait : Rembrandt, papillon, loop et split.",
+      presets: [
+        {
+          id: "rembrandt-classic",
+          name: "Rembrandt classique",
+          summary: "Lumière haute à 55°, neg fill opposé : triangle de lumière sur la joue côté ombre.",
+          floorId: "charcoal",
+          backdropId: "dark-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-rect60x90", x: 2.69, y: 4.02, rotation: 325, power: 100 },
+            { variantId: "negfill-120x200", x: 5.2, y: 3.2, rotation: 185 }
+          ]
+        },
+        {
+          id: "butterfly-paramount",
+          name: "Papillon (Paramount)",
+          summary: "Beauty dish haut dans l'axe, réflecteur sous le visage : ombre en papillon sous le nez.",
+          floorId: "light-gray",
+          backdropId: "neutral-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "beauty-dish-55", x: 4.0, y: 4.25, rotation: 270, power: 100 },
+            { variantId: "reflector-110", x: 4.0, y: 3.65, rotation: 270 }
+          ]
+        },
+        {
+          id: "loop-portrait",
+          name: "Loop portrait",
+          summary: "Octa à 35° un peu au-dessus des yeux : petite boucle d'ombre du nez, réflecteur opposé.",
+          floorId: "white",
+          backdropId: "light-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-octa90", x: 3.08, y: 4.41, rotation: 305, power: 100 },
+            { variantId: "reflector-110", x: 5.21, y: 3.8, rotation: 210 }
+          ]
+        },
+        {
+          id: "split-light",
+          name: "Split lumière latérale",
+          summary: "Source à 90° et neg fill opposé : une moitié du visage dans la lumière, l'autre dans l'ombre.",
+          floorId: "charcoal",
+          backdropId: "charcoal",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-rect60x90", x: 2.7, y: 3.1, rotation: 0, power: 100 },
+            { variantId: "negfill-120x200", x: 5.2, y: 3.1, rotation: 180 }
+          ]
+        }
+      ]
+    },
     {
       id: "portrait",
       label: "Portrait",
@@ -1163,9 +1605,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-octa120", x: 2.55, y: 2.3, rotation: 28 },
-            { variantId: "reflector-110", x: 5.75, y: 3.1, rotation: 200 },
-            { variantId: "flag-60x90", x: 6.35, y: 2.25, rotation: 200 }
+            { variantId: "softbox-octa120", x: 2.55, y: 3.9, rotation: 331, power: 100 },
+            { variantId: "reflector-110", x: 5.75, y: 3.1, rotation: 180 },
+            { variantId: "flag-60x90", x: 6.35, y: 2.25, rotation: 160 }
           ]
         },
         {
@@ -1177,9 +1619,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.35, y: 2.25, rotation: 30 },
-            { variantId: "reflector-panel", x: 5.55, y: 3.1, rotation: 180 },
-            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 90 },
+            { variantId: "softbox-rect90x120", x: 2.35, y: 3.85, rotation: 334, power: 100 },
+            { variantId: "reflector-panel", x: 5.55, y: 3.1, rotation: 182 },
+            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 180 },
             { variantId: "tether-station", x: 5.95, y: 4.65, rotation: 0 }
           ]
         },
@@ -1192,10 +1634,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-octa90", x: 2.55, y: 2.2, rotation: 28 },
-            { variantId: "negfill-120x200", x: 5.85, y: 3.0, rotation: 90 },
-            { variantId: "fresnel-200", x: 6.2, y: 1.95, rotation: 210 },
-            { variantId: "flag-60x90", x: 1.7, y: 2.8, rotation: 95 }
+            { variantId: "softbox-octa90", x: 2.55, y: 4.0, rotation: 328, power: 100 },
+            { variantId: "negfill-120x200", x: 5.85, y: 3.0, rotation: 177 },
+            { variantId: "fresnel-200", x: 6.2, y: 1.95, rotation: 152, power: 70 },
+            { variantId: "flag-60x90", x: 1.7, y: 2.8, rotation: 7 }
           ]
         },
         {
@@ -1207,10 +1649,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "diffusion-200x200", x: 2.05, y: 2.55, rotation: 90 },
-            { variantId: "cob-led-600", x: 1.25, y: 2.55, rotation: 25 },
-            { variantId: "vflat-120x240", x: 6.0, y: 2.9, rotation: 90 },
-            { variantId: "reflector-panel", x: 4.75, y: 4.1, rotation: 0 }
+            { variantId: "diffusion-200x200", x: 2.05, y: 3.65, rotation: 344 },
+            { variantId: "cob-led-600", x: 1.25, y: 3.65, rotation: 349, power: 100 },
+            { variantId: "vflat-120x240", x: 6.0, y: 2.9, rotation: 174 },
+            { variantId: "reflector-panel", x: 4.75, y: 4.1, rotation: 233 }
           ]
         }
       ]
@@ -1229,10 +1671,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "beauty-dish-70", x: 4.0, y: 1.95, rotation: 90 },
-            { variantId: "reflector-110", x: 4.0, y: 4.0, rotation: 270 },
-            { variantId: "flag-90x120", x: 2.6, y: 2.95, rotation: 90 },
-            { variantId: "flag-90x120", x: 5.4, y: 2.95, rotation: 90 }
+            { variantId: "beauty-dish-70", x: 4.0, y: 4.15, rotation: 270, power: 100 },
+            { variantId: "reflector-110", x: 4.0, y: 3.6, rotation: 270 },
+            { variantId: "flag-90x120", x: 2.6, y: 2.95, rotation: 4 },
+            { variantId: "flag-90x120", x: 5.4, y: 2.95, rotation: 176 }
           ]
         },
         {
@@ -1244,10 +1686,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.0, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "ringlight-45", x: 4.0, y: 2.1, rotation: 90 },
-            { variantId: "flag-60x90", x: 2.7, y: 2.95, rotation: 90 },
-            { variantId: "flag-60x90", x: 5.3, y: 2.95, rotation: 90 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.0, rotation: 270 }
+            { variantId: "ringlight-45", x: 4.0, y: 4.7, rotation: 270, power: 100 },
+            { variantId: "flag-60x90", x: 2.7, y: 2.95, rotation: 2 },
+            { variantId: "flag-60x90", x: 5.3, y: 2.95, rotation: 178 },
+            { variantId: "reflector-110", x: 4.0, y: 3.6, rotation: 270 }
           ]
         },
         {
@@ -1259,10 +1701,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "beauty-dish-55", x: 4.0, y: 1.95, rotation: 90 },
-            { variantId: "strip-30x120", x: 2.25, y: 3.0, rotation: 18 },
-            { variantId: "strip-30x120", x: 5.75, y: 3.0, rotation: 162 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.15, rotation: 0 }
+            { variantId: "beauty-dish-55", x: 4.0, y: 4.15, rotation: 270, power: 100 },
+            { variantId: "strip-30x120", x: 2.25, y: 2.6, rotation: 14, power: 60 },
+            { variantId: "strip-30x120", x: 5.75, y: 2.6, rotation: 166, power: 60 },
+            { variantId: "reflector-110", x: 4.0, y: 3.65, rotation: 270 }
           ]
         },
         {
@@ -1273,10 +1715,10 @@
           backdropId: "blush",
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
-            { variantId: "stool-high", x: 4.0, y: 3.65, rotation: 0 },
+            { variantId: "stool-high", x: 4.0, y: 3.1, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.1, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.4, y: 2.35, rotation: 32 },
-            { variantId: "led-panel-1x2", x: 5.45, y: 2.3, rotation: 148 },
+            { variantId: "led-panel-1x2", x: 2.4, y: 3.85, rotation: 335, power: 100 },
+            { variantId: "led-panel-1x2", x: 5.45, y: 3.9, rotation: 209, power: 70 },
             { variantId: "mirror-standing", x: 6.0, y: 2.8, rotation: 270 },
             { variantId: "makeup-station", x: 6.3, y: 3.75, rotation: 270 }
           ]
@@ -1289,21 +1731,6 @@
       description: "Portrait business, dirigeant et communication d'entreprise.",
       presets: [
         {
-          id: "corporate-gray-clean",
-          name: "Corporate gris propre",
-          summary: "Recta clé, rebond doux et tether pour flux rapide.",
-          floorId: "light-gray",
-          backdropId: "neutral-gray",
-          items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
-            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.35, y: 2.35, rotation: 30 },
-            { variantId: "reflector-110", x: 5.7, y: 3.1, rotation: 190 },
-            { variantId: "flag-60x90", x: 6.35, y: 2.3, rotation: 200 },
-            { variantId: "tether-station", x: 5.9, y: 4.6, rotation: 0 }
-          ]
-        },
-        {
           id: "executive-desk",
           name: "Portrait dirigeant bureau",
           summary: "Bureau hero, LED clé et fond structuré vidéo corporate.",
@@ -1311,11 +1738,11 @@
           backdropId: "steel",
           items: [
             { variantId: "desk-140", x: 4.0, y: 3.65, rotation: 0 },
-            { variantId: "chair-standard", x: 4.0, y: 4.1, rotation: 0 },
+            { variantId: "chair-standard", x: 4.0, y: 3.15, rotation: 0 },
             { variantId: "subject-adult", x: 4.0, y: 3.15, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.4, y: 2.35, rotation: 30 },
-            { variantId: "tube-120", x: 6.15, y: 1.85, rotation: 180 },
+            { variantId: "led-panel-1x2", x: 2.4, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "tube-120", x: 6.15, y: 1.85, rotation: 149, power: 70 },
             { variantId: "monitor-station", x: 5.9, y: 4.55, rotation: 0 }
           ]
         },
@@ -1328,9 +1755,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "umbrella-shoot-105", x: 2.45, y: 2.2, rotation: 34 },
-            { variantId: "reflector-80", x: 5.7, y: 3.0, rotation: 196 },
-            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 90 }
+            { variantId: "umbrella-shoot-105", x: 2.45, y: 3.9, rotation: 331, power: 100 },
+            { variantId: "reflector-80", x: 5.7, y: 3.0, rotation: 178 },
+            { variantId: "vflat-100x200", x: 6.55, y: 3.05, rotation: 180 }
           ]
         }
       ]
@@ -1349,10 +1776,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.0, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.3, y: 2.15, rotation: 30 },
-            { variantId: "strip-40x140", x: 2.2, y: 4.2, rotation: 340 },
-            { variantId: "strip-40x140", x: 5.85, y: 4.05, rotation: 200 },
-            { variantId: "negfill-120x200", x: 6.6, y: 3.0, rotation: 90 }
+            { variantId: "softbox-parabolic150", x: 2.3, y: 3.85, rotation: 333, power: 100 },
+            { variantId: "strip-40x140", x: 2.2, y: 1.8, rotation: 34, power: 60 },
+            { variantId: "strip-40x140", x: 5.85, y: 1.95, rotation: 150, power: 60 },
+            { variantId: "negfill-120x200", x: 6.6, y: 3.0, rotation: 180 }
           ]
         },
         {
@@ -1362,11 +1789,11 @@
           floorId: "white",
           backdropId: "cream",
           items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.35, rotation: 270 },
-            { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.15, y: 2.3, rotation: 24 },
-            { variantId: "softbox-rect90x120", x: 5.9, y: 2.35, rotation: 156 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.55, rotation: 0 }
+            { variantId: "subject-adult", x: 4.0, y: 2.6, rotation: 270 },
+            { variantId: "camera-high", x: 4.0, y: 5.6, rotation: 270 },
+            { variantId: "softbox-rect90x120", x: 2.15, y: 2.9, rotation: 351, power: 100 },
+            { variantId: "softbox-rect90x120", x: 5.9, y: 2.85, rotation: 187, power: 70 },
+            { variantId: "reflector-panel", x: 3.07, y: 3.71, rotation: 310 }
           ]
         },
         {
@@ -1378,9 +1805,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.15, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "strip-40x140", x: 2.15, y: 2.9, rotation: 8 },
-            { variantId: "strip-40x140", x: 5.85, y: 2.9, rotation: 172 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.4, rotation: 0 }
+            { variantId: "strip-40x140", x: 2.15, y: 2.7, rotation: 14, power: 100 },
+            { variantId: "strip-40x140", x: 5.85, y: 2.7, rotation: 166, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.26, rotation: 310 }
           ]
         },
         {
@@ -1392,27 +1819,29 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.0, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "projector-19", x: 2.25, y: 2.15, rotation: 28 },
-            { variantId: "softbox-octa90", x: 5.65, y: 2.45, rotation: 150 },
-            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 90 },
-            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 90 },
+            { variantId: "projector-19", x: 2.25, y: 3.85, rotation: 334, power: 100 },
+            { variantId: "softbox-octa90", x: 5.65, y: 3.55, rotation: 198, power: 40 },
+            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 2 },
+            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 178 },
             { variantId: "applebox-full", x: 5.65, y: 4.45, rotation: 0 }
           ]
         },
         {
           id: "highkey-umbrellas",
           name: "High key umbrellas",
-          summary: "Double parapluie profond, rebond frontal et V-flats pour le blanc.",
+          summary: "Double parapluie profond, deux lumières de fond pour le blanc, rebond frontal et V-flats.",
           floorId: "white",
           backdropId: "super-white",
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.2, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "umbrella-deep-135", x: 2.05, y: 2.3, rotation: 28 },
-            { variantId: "umbrella-deep-135", x: 5.95, y: 2.3, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.5, rotation: 0 },
-            { variantId: "vflat-120x240", x: 1.1, y: 2.95, rotation: 90 },
-            { variantId: "vflat-120x240", x: 6.9, y: 2.95, rotation: 90 }
+            { variantId: "umbrella-deep-135", x: 2.05, y: 4.1, rotation: 335, power: 100 },
+            { variantId: "umbrella-deep-135", x: 5.95, y: 4.1, rotation: 205, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.31, rotation: 310 },
+            { variantId: "vflat-120x240", x: 1.1, y: 2.95, rotation: 5 },
+            { variantId: "vflat-120x240", x: 6.9, y: 2.95, rotation: 175 },
+            { variantId: "flash-background", x: 2.9, y: 1.5, rotation: 332, power: 100 },
+            { variantId: "flash-background", x: 5.1, y: 1.5, rotation: 208, power: 100 }
           ]
         }
       ]
@@ -1425,33 +1854,34 @@
         {
           id: "packshot-tabletop",
           name: "Packshot table-top",
-          summary: "Table produit, deux rectas, diffusion frontale et rebonds.",
+          summary: "Table produit, deux rectas à 45°, fond éclairé et rebond frontal.",
           floorId: "white",
           backdropId: "white",
           items: [
             { variantId: "table-120", x: 4.0, y: 2.95, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "softbox-rect60x90", x: 2.55, y: 2.1, rotation: 34 },
-            { variantId: "softbox-rect60x90", x: 5.45, y: 2.1, rotation: 146 },
-            { variantId: "diffusion-100x150", x: 4.0, y: 1.55, rotation: 0 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.15, rotation: 0 },
-            { variantId: "applebox-full", x: 5.85, y: 4.45, rotation: 0 }
+            { variantId: "softbox-rect60x90", x: 2.55, y: 3.8, rotation: 330, power: 100 },
+            { variantId: "softbox-rect60x90", x: 5.45, y: 3.8, rotation: 210, power: 70 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.06, rotation: 310 },
+            { variantId: "applebox-full", x: 5.85, y: 4.45, rotation: 0 },
+            { variantId: "flash-background", x: 4.0, y: 1.45, rotation: 270, power: 85 }
           ]
         },
         {
           id: "bottle-specular",
           name: "Bouteille spéculaire",
-          summary: "Deux strips, grande diffusion frontale et coupe noire latérale.",
+          summary: "Deux strips de contour, diffusion rétroéclairée derrière la bouteille et coupe noire latérale.",
           floorId: "white",
           backdropId: "white",
           items: [
             { variantId: "table-120", x: 4.0, y: 2.95, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
-            { variantId: "strip-30x120", x: 2.45, y: 2.45, rotation: 26 },
-            { variantId: "strip-30x120", x: 5.55, y: 2.45, rotation: 154 },
-            { variantId: "diffusion-200x200", x: 4.0, y: 1.55, rotation: 0 },
-            { variantId: "negfill-120x200", x: 6.6, y: 2.95, rotation: 90 },
-            { variantId: "applebox-half", x: 5.7, y: 4.35, rotation: 0 }
+            { variantId: "strip-30x120", x: 2.45, y: 2.45, rotation: 18, power: 70 },
+            { variantId: "strip-30x120", x: 5.55, y: 2.45, rotation: 162, power: 70 },
+            { variantId: "diffusion-200x200", x: 4.0, y: 1.55, rotation: 90 },
+            { variantId: "negfill-120x200", x: 6.6, y: 2.95, rotation: 180 },
+            { variantId: "applebox-half", x: 5.7, y: 4.35, rotation: 0 },
+            { variantId: "flash-head-compact", x: 4.0, y: 0.95, rotation: 90, power: 85 }
           ]
         },
         {
@@ -1463,10 +1893,10 @@
           items: [
             { variantId: "table-120", x: 4.0, y: 3.0, rotation: 0 },
             { variantId: "camera-high", x: 4.0, y: 5.05, rotation: 270 },
-            { variantId: "cob-led-300", x: 2.15, y: 2.25, rotation: 32 },
-            { variantId: "scrim-100", x: 2.85, y: 2.6, rotation: 24 },
+            { variantId: "cob-led-300", x: 2.15, y: 3.75, rotation: 338, power: 100 },
+            { variantId: "scrim-100", x: 2.85, y: 3.4, rotation: 341 },
             { variantId: "reflector-80", x: 5.35, y: 3.0, rotation: 180 },
-            { variantId: "flag-60x90", x: 6.1, y: 2.45, rotation: 200 },
+            { variantId: "flag-60x90", x: 6.1, y: 2.45, rotation: 165 },
             { variantId: "applebox-quarter", x: 5.7, y: 4.25, rotation: 0 }
           ]
         },
@@ -1479,9 +1909,9 @@
           items: [
             { variantId: "table-160", x: 4.0, y: 3.25, rotation: 0 },
             { variantId: "camera-high", x: 4.0, y: 5.1, rotation: 270 },
-            { variantId: "lantern-90", x: 4.0, y: 1.75, rotation: 90 },
-            { variantId: "foamcore-100x150", x: 5.55, y: 2.95, rotation: 90 },
-            { variantId: "vflat-100x200", x: 2.1, y: 2.95, rotation: 90 },
+            { variantId: "lantern-90", x: 4.0, y: 1.75, rotation: 90, power: 100 },
+            { variantId: "foamcore-100x150", x: 5.55, y: 2.95, rotation: 169 },
+            { variantId: "vflat-100x200", x: 2.1, y: 2.95, rotation: 9 },
             { variantId: "cart-rolling", x: 6.45, y: 4.45, rotation: 0 }
           ]
         },
@@ -1495,9 +1925,40 @@
             { variantId: "table-160", x: 4.0, y: 3.1, rotation: 0 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
             { variantId: "ladder-small", x: 5.95, y: 5.05, rotation: 0 },
-            { variantId: "softbox-rect90x120", x: 2.15, y: 2.2, rotation: 28 },
-            { variantId: "softbox-rect90x120", x: 5.85, y: 2.2, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.35, rotation: 0 }
+            { variantId: "softbox-rect90x120", x: 2.15, y: 4.0, rotation: 334, power: 100 },
+            { variantId: "softbox-rect90x120", x: 5.85, y: 4.0, rotation: 206, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.21, rotation: 310 }
+          ]
+        },
+        {
+          id: "dark-field-glass",
+          name: "Verre fond noir",
+          summary: "Deux strips derrière le verre et drapeaux noirs : contours lumineux sur fond noir.",
+          floorId: "black",
+          backdropId: "black",
+          items: [
+            { variantId: "table-120", x: 4.0, y: 3.0, rotation: 0 },
+            { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
+            { variantId: "strip-30x120", x: 3.45, y: 2.05, rotation: 60, power: 100 },
+            { variantId: "strip-30x120", x: 4.55, y: 2.05, rotation: 120, power: 100 },
+            { variantId: "flag-60x90", x: 3.13, y: 3.5, rotation: 330 },
+            { variantId: "flag-60x90", x: 4.87, y: 3.5, rotation: 210 }
+          ]
+        },
+        {
+          id: "ecommerce-white-background",
+          name: "Packshot fond blanc e-commerce",
+          summary: "Deux rectas à 45°, deux lumières de fond pour un blanc pur, rebond devant la table.",
+          floorId: "white",
+          backdropId: "super-white",
+          items: [
+            { variantId: "table-120", x: 4.0, y: 3.0, rotation: 0 },
+            { variantId: "camera-standard", x: 4.0, y: 5.0, rotation: 270 },
+            { variantId: "softbox-rect60x90", x: 2.94, y: 4.06, rotation: 315, power: 100 },
+            { variantId: "softbox-rect60x90", x: 5.06, y: 4.06, rotation: 225, power: 70 },
+            { variantId: "flash-background", x: 3.0, y: 1.6, rotation: 327, power: 100 },
+            { variantId: "flash-background", x: 5.0, y: 1.6, rotation: 213, power: 100 },
+            { variantId: "reflector-panel", x: 3.07, y: 4.11, rotation: 310 }
           ]
         }
       ]
@@ -1516,11 +1977,11 @@
           items: [
             { variantId: "subject-couple", x: 4.0, y: 3.2, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.3, y: 2.1, rotation: 28 },
-            { variantId: "led-panel-1x2", x: 5.85, y: 2.4, rotation: 150 },
-            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 90 },
-            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 90 },
-            { variantId: "bench-120", x: 4.0, y: 3.85, rotation: 0 }
+            { variantId: "softbox-parabolic150", x: 2.3, y: 4.3, rotation: 327, power: 100 },
+            { variantId: "led-panel-1x2", x: 5.85, y: 4.0, rotation: 203, power: 40 },
+            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 6 },
+            { variantId: "flag-90x120", x: 6.65, y: 2.9, rotation: 174 },
+            { variantId: "bench-120", x: 4.0, y: 3.2, rotation: 0 }
           ]
         },
         {
@@ -1534,9 +1995,9 @@
             { variantId: "subject-child", x: 4.75, y: 3.25, rotation: 270 },
             { variantId: "subject-child", x: 5.35, y: 3.25, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.15, y: 2.1, rotation: 28 },
-            { variantId: "reflector-panel", x: 5.85, y: 3.65, rotation: 180 },
-            { variantId: "bench-120", x: 4.25, y: 3.95, rotation: 0 }
+            { variantId: "softbox-parabolic150", x: 2.15, y: 4.3, rotation: 317, power: 100 },
+            { variantId: "reflector-panel", x: 5.6, y: 4.25, rotation: 218 },
+            { variantId: "bench-120", x: 3.35, y: 3.2, rotation: 0 }
           ]
         },
         {
@@ -1549,10 +2010,9 @@
             { variantId: "subject-couple", x: 3.55, y: 3.15, rotation: 270 },
             { variantId: "subject-adult", x: 5.25, y: 3.15, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.1, y: 2.2, rotation: 28 },
-            { variantId: "softbox-rect90x120", x: 5.95, y: 2.25, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.4, rotation: 0 },
-            { variantId: "bench-120", x: 4.2, y: 3.95, rotation: 0 }
+            { variantId: "softbox-rect90x120", x: 2.1, y: 4.1, rotation: 327, power: 100 },
+            { variantId: "softbox-rect90x120", x: 5.95, y: 4.05, rotation: 201, power: 70 },
+            { variantId: "reflector-panel", x: 2.62, y: 4.26, rotation: 310 }
           ]
         },
         {
@@ -1564,11 +2024,45 @@
           items: [
             { variantId: "subject-child", x: 3.55, y: 3.15, rotation: 270 },
             { variantId: "subject-child", x: 4.55, y: 3.2, rotation: 270 },
-            { variantId: "cube-50", x: 3.1, y: 3.65, rotation: 0 },
-            { variantId: "cube-50", x: 5.05, y: 3.7, rotation: 0 },
+            { variantId: "cube-50", x: 2.85, y: 3.2, rotation: 0 },
+            { variantId: "cube-50", x: 5.25, y: 3.25, rotation: 0 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "umbrella-shoot-105", x: 2.2, y: 2.25, rotation: 34 },
-            { variantId: "umbrella-shoot-105", x: 5.8, y: 2.25, rotation: 146 }
+            { variantId: "umbrella-shoot-105", x: 2.2, y: 4.05, rotation: 326, power: 100 },
+            { variantId: "umbrella-shoot-105", x: 5.8, y: 4.05, rotation: 202, power: 70 }
+          ]
+        }
+      ]
+    },
+    {
+      id: "budget",
+      label: "Petit budget",
+      description: "Une seule lumière ou ce que vous avez déjà : flash cobra, fenêtre, plaque blanche.",
+      presets: [
+        {
+          id: "speedlight-bounce-one",
+          name: "Un cobra en rebond",
+          summary: "Un flash cobra renvoyé sur un panneau mousse, une plaque blanche en appoint : grande source douce pour presque rien.",
+          floorId: "white",
+          backdropId: "light-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "foamcore-100x150", x: 2.6, y: 4.0, rotation: 327 },
+            { variantId: "speedlight", x: 3.55, y: 4.6, rotation: 212, power: 100 },
+            { variantId: "obj-board-white", x: 4.77, y: 3.31, rotation: 195 }
+          ]
+        },
+        {
+          id: "home-window-board",
+          name: "Fenêtre et plaque blanche",
+          summary: "La lumière d'une fenêtre, une plaque blanche pour déboucher, un drap pour l'adoucir.",
+          floorId: "cream",
+          backdropId: "cream",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "obj-window", x: 2.65, y: 3.46, rotation: 345, power: 100 },
+            { variantId: "obj-board-white", x: 4.74, y: 3.23, rotation: 190 }
           ]
         }
       ]
@@ -1576,22 +2070,21 @@
     {
       id: "boudoir",
       label: "Boudoir",
-      description: "Ambiances intimes, douces ou luxueuses pour séries boudoir.",
+      description: "Ambiances intimes, douces, luxueuses ou graphiques pour séries boudoir.",
       presets: [
         {
           id: "boudoir-window-soft",
           name: "Boudoir fenêtre douce",
-          summary: "Grande diffusion latérale, sofa et retour naturel type hôtel.",
+          summary: "Grande fenêtre latérale, canapé et V-flat de retour, ambiance chambre d'hôtel.",
           floorId: "cream",
           backdropId: "ivory",
           items: [
             { variantId: "sofa-180", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "subject-adult", x: 4.0, y: 3.15, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.55, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "diffusion-200x200", x: 2.05, y: 2.45, rotation: 90 },
-            { variantId: "cob-led-600", x: 1.15, y: 2.45, rotation: 28 },
-            { variantId: "vflat-120x240", x: 6.1, y: 2.9, rotation: 90 },
-            { variantId: "ottoman-80", x: 5.45, y: 4.15, rotation: 0 }
+            { variantId: "vflat-120x240", x: 6.1, y: 2.9, rotation: 163 },
+            { variantId: "ottoman-80", x: 5.45, y: 4.15, rotation: 0 },
+            { variantId: "obj-window", x: 2.05, y: 4.1, rotation: 344, power: 100 }
           ]
         },
         {
@@ -1602,11 +2095,11 @@
           backdropId: "cocoa",
           items: [
             { variantId: "armchair-90", x: 4.0, y: 3.45, rotation: 0 },
-            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.45, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "umbrella-silver-150", x: 2.15, y: 2.15, rotation: 28 },
-            { variantId: "negfill-120x200", x: 6.45, y: 3.0, rotation: 90 },
-            { variantId: "tube-120", x: 6.15, y: 1.9, rotation: 180 }
+            { variantId: "umbrella-silver-150", x: 2.15, y: 4.75, rotation: 325, power: 100 },
+            { variantId: "negfill-120x200", x: 6.45, y: 3.0, rotation: 170 },
+            { variantId: "tube-120", x: 6.15, y: 1.9, rotation: 144, power: 70 }
           ]
         },
         {
@@ -1617,10 +2110,10 @@
           backdropId: "blush",
           items: [
             { variantId: "sofa-180", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "subject-adult", x: 3.75, y: 3.15, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.55, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "lantern-90", x: 4.0, y: 1.7, rotation: 90 },
-            { variantId: "strip-30x120", x: 6.0, y: 2.4, rotation: 168 },
+            { variantId: "lantern-90", x: 4.0, y: 5.4, rotation: 270, power: 100 },
+            { variantId: "strip-30x120", x: 6.0, y: 4.7, rotation: 210, power: 40 },
             { variantId: "reflector-panel", x: 2.35, y: 3.55, rotation: 0 },
             { variantId: "ottoman-80", x: 5.2, y: 4.25, rotation: 0 }
           ]
@@ -1633,75 +2126,54 @@
           backdropId: "dusty-rose",
           items: [
             { variantId: "armchair-90", x: 4.0, y: 3.4, rotation: 0 },
-            { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.4, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-parabolic150", x: 2.2, y: 2.1, rotation: 30 },
-            { variantId: "strip-40x140", x: 5.95, y: 3.35, rotation: 176 },
+            { variantId: "softbox-parabolic150", x: 2.2, y: 4.7, rotation: 324, power: 100 },
+            { variantId: "strip-40x140", x: 5.95, y: 3.45, rotation: 181, power: 60 },
             { variantId: "mirror-standing", x: 6.45, y: 2.9, rotation: 270 }
-          ]
-        }
-      ]
-    },
-    {
-      id: "erotique",
-      label: "Érotique",
-      description: "Setups sensuels, low key ou graphiques, sans surcharge de scène.",
-      presets: [
-        {
-          id: "erotique-silhouette-burgundy",
-          name: "Érotique silhouette bordeaux",
-          summary: "Deux strips de contour et fond bordeaux pour lignes plus denses.",
-          floorId: "charcoal",
-          backdropId: "burgundy",
-          items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
-            { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "strip-40x140", x: 2.1, y: 2.95, rotation: 10 },
-            { variantId: "strip-40x140", x: 5.9, y: 2.95, rotation: 170 },
-            { variantId: "projector-36", x: 4.0, y: 1.65, rotation: 90 }
           ]
         },
         {
-          id: "erotique-projector-shadow",
-          name: "Érotique shadow projector",
+          id: "boudoir-projector-shadow",
+          name: "Boudoir projecteur d'ombres",
           summary: "Projecteur optique, rim Fresnel et neg fill très contrôle.",
           floorId: "black",
           backdropId: "charcoal",
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "projector-19", x: 2.25, y: 2.15, rotation: 28 },
-            { variantId: "fresnel-650", x: 6.15, y: 2.2, rotation: 150 },
-            { variantId: "negfill-120x200", x: 6.55, y: 3.3, rotation: 90 }
+            { variantId: "projector-19", x: 2.25, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "fresnel-650", x: 6.15, y: 2.2, rotation: 158, power: 70 },
+            { variantId: "negfill-120x200", x: 6.55, y: 3.3, rotation: 186 }
           ]
         },
         {
-          id: "erotique-neon-tubes",
-          name: "Érotique néon tubes",
+          id: "boudoir-neon-tubes",
+          name: "Boudoir néon tubes",
           summary: "Deux tubes longs et un COB frontal pour ambiance néon studio.",
           floorId: "charcoal",
           backdropId: "plum",
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "tube-240", x: 2.05, y: 2.9, rotation: 6 },
-            { variantId: "tube-240", x: 5.95, y: 2.9, rotation: 174 },
-            { variantId: "cob-led-300", x: 4.0, y: 1.95, rotation: 90 }
+            { variantId: "tube-240", x: 2.05, y: 2.9, rotation: 4, power: 60 },
+            { variantId: "tube-240", x: 5.95, y: 2.9, rotation: 176, power: 60 },
+            { variantId: "cob-led-300", x: 4.0, y: 4.15, rotation: 270, power: 40 }
           ]
         },
         {
-          id: "erotique-sofa-contrast",
-          name: "Érotique sofa contrast",
+          id: "boudoir-sofa-contrast",
+          name: "Boudoir canapé contrasté",
           summary: "Sofa central, parapluie argent et bande latérale de séparation.",
           floorId: "charcoal",
           backdropId: "brick",
           items: [
             { variantId: "sofa-180", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "subject-adult", x: 4.1, y: 3.15, rotation: 270 },
+            { variantId: "subject-adult", x: 4.0, y: 3.55, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "umbrella-silver-150", x: 2.15, y: 2.1, rotation: 28 },
-            { variantId: "strip-30x120", x: 5.95, y: 3.15, rotation: 176 },
-            { variantId: "reflector-panel", x: 2.55, y: 4.05, rotation: 340 }
+            { variantId: "umbrella-silver-150", x: 2.15, y: 5.0, rotation: 322, power: 100 },
+            { variantId: "strip-30x120", x: 5.95, y: 3.1, rotation: 167, power: 70 },
+            { variantId: "reflector-panel", x: 2.55, y: 4.05, rotation: 341 }
           ]
         }
       ]
@@ -1720,23 +2192,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "fresnel-650", x: 2.25, y: 2.15, rotation: 30 },
-            { variantId: "reflector-80", x: 5.35, y: 3.45, rotation: 210 },
-            { variantId: "flag-90x120", x: 6.25, y: 2.85, rotation: 90 }
-          ]
-        },
-        {
-          id: "nu-high-key-classic",
-          name: "Nu high key classique",
-          summary: "Double grande recta et rebond frontal pour rendu propre et doux.",
-          floorId: "white",
-          backdropId: "super-white",
-          items: [
-            { variantId: "subject-adult", x: 4.0, y: 3.2, rotation: 270 },
-            { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "softbox-rect90x120", x: 2.1, y: 2.25, rotation: 28 },
-            { variantId: "softbox-rect90x120", x: 5.9, y: 2.25, rotation: 152 },
-            { variantId: "reflector-panel", x: 4.0, y: 4.45, rotation: 0 }
+            { variantId: "fresnel-650", x: 2.25, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "reflector-80", x: 5.35, y: 3.45, rotation: 197 },
+            { variantId: "flag-90x120", x: 6.25, y: 2.85, rotation: 175 }
           ]
         },
         {
@@ -1748,9 +2206,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.2, rotation: 270 },
-            { variantId: "strip-40x140", x: 2.15, y: 2.45, rotation: 24 },
-            { variantId: "strip-40x140", x: 5.85, y: 2.45, rotation: 156 },
-            { variantId: "negfill-120x200", x: 4.0, y: 4.15, rotation: 0 }
+            { variantId: "strip-40x140", x: 2.15, y: 2.45, rotation: 18, power: 70 },
+            { variantId: "strip-40x140", x: 5.85, y: 2.45, rotation: 162, power: 70 },
+            { variantId: "negfill-120x200", x: 2.95, y: 4.0, rotation: 318 }
           ]
         },
         {
@@ -1762,9 +2220,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "projector-36", x: 2.2, y: 2.15, rotation: 28 },
-            { variantId: "vflat-100x200", x: 6.1, y: 2.95, rotation: 90 },
-            { variantId: "foamcore-100x150", x: 5.2, y: 4.1, rotation: 0 }
+            { variantId: "projector-36", x: 2.2, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "vflat-100x200", x: 6.1, y: 2.95, rotation: 177 },
+            { variantId: "foamcore-100x150", x: 5.2, y: 4.1, rotation: 221 }
           ]
         }
       ]
@@ -1781,11 +2239,12 @@
           floorId: "sand",
           backdropId: "steel",
           items: [
-            { variantId: "armchair-90", x: 4.0, y: 3.2, rotation: 270 },
+            { variantId: "armchair-90", x: 4.0, y: 3.2, rotation: 0 },
+            { variantId: "subject-adult", x: 4.0, y: 3.2, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.45, y: 2.35, rotation: 32 },
-            { variantId: "led-panel-1x1", x: 5.55, y: 2.7, rotation: 150 },
-            { variantId: "tube-120", x: 6.35, y: 1.95, rotation: 180 },
+            { variantId: "led-panel-1x2", x: 2.45, y: 4.05, rotation: 331, power: 100 },
+            { variantId: "led-panel-1x1", x: 5.55, y: 3.7, rotation: 198, power: 40 },
+            { variantId: "tube-120", x: 6.35, y: 1.95, rotation: 152, power: 70 },
             { variantId: "monitor-station", x: 5.7, y: 4.6, rotation: 0 }
           ]
         },
@@ -1797,12 +2256,12 @@
           backdropId: "teal",
           items: [
             { variantId: "desk-140", x: 4.0, y: 3.45, rotation: 0 },
-            { variantId: "chair-standard", x: 4.0, y: 3.95, rotation: 0 },
+            { variantId: "chair-standard", x: 4.0, y: 3.05, rotation: 0 },
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "led-panel-1x2", x: 2.35, y: 2.3, rotation: 30 },
-            { variantId: "led-panel-1x1", x: 5.75, y: 2.55, rotation: 152 },
-            { variantId: "tube-120", x: 6.2, y: 1.95, rotation: 180 },
+            { variantId: "led-panel-1x2", x: 2.35, y: 3.8, rotation: 336, power: 100 },
+            { variantId: "led-panel-1x1", x: 5.75, y: 3.55, rotation: 196, power: 40 },
+            { variantId: "tube-120", x: 6.2, y: 1.95, rotation: 153, power: 70 },
             { variantId: "monitor-station", x: 5.95, y: 4.55, rotation: 0 },
             { variantId: "dimmer-desk", x: 6.55, y: 4.65, rotation: 0 }
           ]
@@ -1816,10 +2275,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "cob-led-600", x: 2.35, y: 2.2, rotation: 30 },
-            { variantId: "cob-led-300", x: 5.65, y: 2.45, rotation: 152 },
-            { variantId: "led-panel-1x2", x: 1.55, y: 1.85, rotation: 45 },
-            { variantId: "led-panel-1x2", x: 6.45, y: 1.85, rotation: 135 }
+            { variantId: "cob-led-600", x: 2.35, y: 4.0, rotation: 331, power: 100 },
+            { variantId: "cob-led-300", x: 5.65, y: 3.75, rotation: 202, power: 70 },
+            { variantId: "led-panel-1x2", x: 1.55, y: 1.85, rotation: 307, power: 85 },
+            { variantId: "led-panel-1x2", x: 6.45, y: 1.85, rotation: 233, power: 85 }
           ]
         },
         {
@@ -1830,11 +2289,11 @@
           backdropId: "steel",
           items: [
             { variantId: "desk-140", x: 4.0, y: 3.55, rotation: 0 },
-            { variantId: "stool-high", x: 4.0, y: 4.0, rotation: 0 },
+            { variantId: "stool-high", x: 4.0, y: 3.05, rotation: 0 },
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "lantern-90", x: 4.0, y: 1.65, rotation: 90 },
-            { variantId: "tube-120", x: 6.2, y: 2.1, rotation: 180 },
+            { variantId: "lantern-90", x: 4.0, y: 4.45, rotation: 270, power: 100 },
+            { variantId: "tube-120", x: 6.2, y: 2.1, rotation: 157, power: 70 },
             { variantId: "monitor-station", x: 5.95, y: 4.55, rotation: 0 }
           ]
         },
@@ -1847,11 +2306,25 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "tube-240", x: 2.15, y: 2.8, rotation: 14 },
-            { variantId: "tube-240", x: 5.85, y: 2.8, rotation: 166 },
-            { variantId: "led-panel-1x2", x: 4.0, y: 1.95, rotation: 90 },
+            { variantId: "tube-240", x: 2.15, y: 2.8, rotation: 8, power: 60 },
+            { variantId: "tube-240", x: 5.85, y: 2.8, rotation: 172, power: 60 },
+            { variantId: "led-panel-1x2", x: 4.0, y: 4.15, rotation: 270, power: 100 },
             { variantId: "cart-rolling", x: 6.35, y: 4.45, rotation: 0 },
             { variantId: "monitor-station", x: 5.65, y: 4.65, rotation: 0 }
+          ]
+        },
+        {
+          id: "video-tungsten-warm",
+          name: "Vidéo tungstène chaud",
+          summary: "Mandarine 800 W en clé, petit panneau LED en appoint, tube de séparation : lumière chaude et continue.",
+          floorId: "charcoal",
+          backdropId: "mocha",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-video", x: 4.0, y: 5.15, rotation: 270 },
+            { variantId: "tungsten-800", x: 2.84, y: 4.48, rotation: 310, power: 100 },
+            { variantId: "led-panel-1x1", x: 5.23, y: 4.13, rotation: 220, power: 40 },
+            { variantId: "tube-120", x: 4.8, y: 1.71, rotation: 120, power: 70 }
           ]
         }
       ]
@@ -1870,10 +2343,10 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "projector-19", x: 2.2, y: 2.15, rotation: 28 },
-            { variantId: "fresnel-650", x: 5.95, y: 2.15, rotation: 152 },
-            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 90 },
-            { variantId: "cutter-45x120", x: 6.45, y: 3.1, rotation: 90 }
+            { variantId: "projector-19", x: 2.2, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "fresnel-650", x: 5.95, y: 2.15, rotation: 155, power: 70 },
+            { variantId: "flag-90x120", x: 1.35, y: 2.9, rotation: 3 },
+            { variantId: "cutter-45x120", x: 6.45, y: 3.1, rotation: 181 }
           ]
         },
         {
@@ -1886,8 +2359,8 @@
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.15, rotation: 270 },
             { variantId: "mirror-standing", x: 5.85, y: 3.0, rotation: 270 },
-            { variantId: "tube-240", x: 2.1, y: 2.95, rotation: 8 },
-            { variantId: "tube-240", x: 5.95, y: 1.95, rotation: 180 }
+            { variantId: "tube-240", x: 2.1, y: 3.6, rotation: 344, power: 100 },
+            { variantId: "tube-240", x: 5.95, y: 1.95, rotation: 151, power: 70 }
           ]
         },
         {
@@ -1899,9 +2372,9 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-standard", x: 4.0, y: 5.1, rotation: 270 },
-            { variantId: "softbox-octa120", x: 2.35, y: 2.2, rotation: 28 },
-            { variantId: "led-panel-1x2", x: 6.15, y: 1.9, rotation: 160 },
-            { variantId: "led-panel-1x2", x: 1.85, y: 1.9, rotation: 20 }
+            { variantId: "softbox-octa120", x: 2.35, y: 3.9, rotation: 333, power: 100 },
+            { variantId: "led-panel-1x2", x: 6.15, y: 1.9, rotation: 152, power: 70 },
+            { variantId: "led-panel-1x2", x: 1.85, y: 1.9, rotation: 28, power: 70 }
           ]
         },
         {
@@ -1913,10 +2386,38 @@
           items: [
             { variantId: "subject-adult", x: 4.0, y: 3.05, rotation: 270 },
             { variantId: "camera-high", x: 4.0, y: 5.15, rotation: 270 },
-            { variantId: "fresnel-200", x: 2.2, y: 2.15, rotation: 28 },
-            { variantId: "cutter-45x120", x: 2.9, y: 2.55, rotation: 30 },
-            { variantId: "vflat-120x240", x: 6.1, y: 2.95, rotation: 90 },
-            { variantId: "foamcore-100x150", x: 5.1, y: 4.15, rotation: 0 }
+            { variantId: "fresnel-200", x: 2.2, y: 3.95, rotation: 333, power: 100 },
+            { variantId: "cutter-45x120", x: 3.03, y: 3.82, rotation: 322 },
+            { variantId: "vflat-120x240", x: 6.1, y: 2.95, rotation: 177 },
+            { variantId: "foamcore-100x150", x: 5.1, y: 4.15, rotation: 225 }
+          ]
+        },
+        {
+          id: "teal-orange-gels",
+          name: "Teal et orange",
+          summary: "Clé à la gélatine orange, contre et fond à la gélatine cyan : contraste de couleurs façon cinéma.",
+          floorId: "charcoal",
+          backdropId: "charcoal",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "flash-gel-orange", x: 2.94, y: 4.16, rotation: 315, power: 100 },
+            { variantId: "flash-gel-teal", x: 5.03, y: 1.87, rotation: 130, power: 80 },
+            { variantId: "flash-gel-teal", x: 3.52, y: 1.78, rotation: 288, power: 90 }
+          ]
+        },
+        {
+          id: "grid-hair-snoot-accent",
+          name: "Grille cheveux et snoot",
+          summary: "Octa principale, grille de cheveux en contre haut, snoot pour un rond de lumière sur le fond.",
+          floorId: "neutral-gray",
+          backdropId: "dark-gray",
+          items: [
+            { variantId: "subject-adult", x: 4.0, y: 3.1, rotation: 270 },
+            { variantId: "camera-standard", x: 4.0, y: 5.05, rotation: 270 },
+            { variantId: "softbox-octa90", x: 3.04, y: 4.25, rotation: 310, power: 100 },
+            { variantId: "flash-grid-20", x: 3.79, y: 1.92, rotation: 80, power: 70 },
+            { variantId: "flash-snoot", x: 4.55, y: 1.6, rotation: 263, power: 80 }
           ]
         }
       ]
@@ -1950,6 +2451,18 @@
     libraryClose: document.getElementById("libraryClose"),
     libraryBackdrop: document.getElementById("libraryBackdrop"),
     measureToggle: document.getElementById("measureToggle"),
+    renderToggle: document.getElementById("renderToggle"),
+    lightViewToggle: document.getElementById("lightViewToggle"),
+    lightViewToggleLabel: document.getElementById("lightViewToggleLabel"),
+    lightContoursToggle: document.getElementById("lightContoursToggle"),
+    lightContoursLabel: document.getElementById("lightContoursLabel"),
+    renderToggleLabel: document.getElementById("renderToggleLabel"),
+    renderMonitor: document.getElementById("renderMonitor"),
+    renderView: document.getElementById("renderView"),
+    renderMessage: document.getElementById("renderMessage"),
+    renderEnlarge: document.getElementById("renderEnlarge"),
+    renderClose: document.getElementById("renderClose"),
+    renderExposureValue: document.getElementById("renderExposureValue"),
     undoButton: document.getElementById("undoButton"),
     redoButton: document.getElementById("redoButton"),
     toast: document.getElementById("stageToast"),
@@ -1995,6 +2508,13 @@
 
   const planCtx = refs.planCanvas.getContext("2d");
   const isoCtx = refs.isoCanvas.getContext("2d");
+  // Défini avant la lecture de l'adresse (getLaunchOptions s'en sert dès le démarrage).
+  const PRESET_ALIASES = {
+    "erotique-projector-shadow": "boudoir-projector-shadow",
+    "erotique-neon-tubes": "boudoir-neon-tubes",
+    "erotique-sofa-contrast": "boudoir-sofa-contrast"
+  };
+
   const launchOptions = getLaunchOptions();
 
   const state = {
@@ -2025,10 +2545,39 @@
     isoPinchGesture: null,
     isoZoom: 1,
     insetPreference: loadInsetPreference(),
+    render: loadRenderPreference(),
+    lightView: (function () {
+      try { return window.localStorage.getItem(STORAGE_KEY_LIGHT_VIEW) === "1"; } catch (error) { return false; }
+    })(),
+    lightContours: (function () {
+      try { return window.localStorage.getItem(STORAGE_KEY_LIGHT_CONTOURS) === "1"; } catch (error) { return false; }
+    })(),
     insetCollapsed: false,
     planRegion: null,
     nextId: 1
   };
+
+  // Vue « Rendu » : ouverte ou non, et ses réglages, retenus d'une visite à l'autre.
+  function loadRenderPreference() {
+    const defaults = { open: false, large: false, subject: "face", skin: "plaster", compare: false, framing: "portrait", exposure: 0 };
+    try {
+      const stored = JSON.parse(window.localStorage.getItem(STORAGE_KEY_RENDER) || "null");
+      const merged = Object.assign(defaults, stored && typeof stored === "object" ? stored : {});
+      // Ancien réglage Peau/Plâtre (vrai/faux) → teinte.
+      if (typeof merged.skin !== "string") merged.skin = merged.skin ? "tone3" : "plaster";
+      return merged;
+    } catch (error) {
+      return defaults;
+    }
+  }
+
+  function saveRenderPreference() {
+    try {
+      window.localStorage.setItem(STORAGE_KEY_RENDER, JSON.stringify(state.render));
+    } catch (error) {
+      // Stockage indisponible : réglages pour cette visite seulement.
+    }
+  }
 
   // Choix explicite de l'utilisateur pour la vignette : true (repliee), false (depliee)
   // ou null (automatique : repliee seulement si elle masquerait le plan).
@@ -2072,7 +2621,9 @@
     try {
       const params = new URLSearchParams(window.location.search);
       const language = String(params.get("lang") || "").slice(0, 2).toLowerCase();
-      const preset = String(params.get("preset") || "").trim();
+      const requested = String(params.get("preset") || "").trim();
+      // Anciens identifiants (catégorie fusionnée dans Boudoir) : les liens déjà partagés restent valides.
+      const preset = PRESET_ALIASES[requested] || requested;
       return {
         language: LANGUAGE_OPTIONS.some(function (option) { return option.id === language; }) ? language : "",
         preset: preset
@@ -2372,12 +2923,17 @@
       refs.redoButton.setAttribute("aria-label", getUiCopy("redo"));
       refs.redoButton.title = getUiCopy("redoTitle");
     }
-    [["actionShareLink", "copyLink"], ["actionShare", "shareMenu"], ["actionProjects", "myProjects"], ["actionNewProject", "newProject"], ["actionSheet", "sheet"], ["actionInstall", "install"], ["projectsDialogTitle", "myProjects"], ["projectsNewButton", "newProject"], ["projectsCloseButton", "dialogClose"], ["sheetDialogTitle", "sheetTitle"], ["sheetPrintButton", "sheetPrint"], ["sheetCloseButton", "dialogClose"], ["shareButtonLabel", "share"], ["libraryHint", "libraryHint"], ["actionOnboarding", "onbMenu"], ["onboardingTitle", "onbTitle"], ["onboardingIntro", "onbIntro"], ["onb1Title", "onb1Title"], ["onb1Text", "onb1Text"], ["onb2Title", "onb2Title"], ["onb2Text", "onb2Text"], ["onb3Title", "onb3Title"], ["onb3Text", "onb3Text"], ["onboardingPreset", "onbPreset"], ["onboardingStart", "onbStart"], ["actionSaveProject", "saveProject"], ["actionOpenProject", "openProject"], ["actionGearList", "gearList"], ["gearCloseButton", "gearClose"]].forEach(function (pair) {
+    [["actionShareLink", "copyLink"], ["actionShare", "shareMenu"], ["actionProjects", "myProjects"], ["actionNewProject", "newProject"], ["actionSheet", "sheet"], ["actionInstall", "install"], ["projectsDialogTitle", "myProjects"], ["projectsNewButton", "newProject"], ["projectsCloseButton", "dialogClose"], ["sheetDialogTitle", "sheetTitle"], ["sheetPrintButton", "sheetPrint"], ["sheetCloseButton", "dialogClose"], ["shareButtonLabel", "share"], ["libraryHint", "libraryHint"], ["actionOnboarding", "onbMenu"], ["onboardingTitle", "onbTitle"], ["onboardingIntro", "onbIntro"], ["onb1Title", "onb1Title"], ["onb1Text", "onb1Text"], ["onb2Title", "onb2Title"], ["onb2Text", "onb2Text"], ["onb3Title", "onb3Title"], ["onb3Text", "onb3Text"], ["onboardingPreset", "onbPreset"], ["onboardingStart", "onbStart"], ["actionSaveProject", "saveProject"], ["actionOpenProject", "openProject"], ["actionGearList", "gearList"], ["gearCloseButton", "gearClose"], ["linkLegal", "legalLink"], ["linkPrivacy", "privacyLink"]].forEach(function (pair) {
       const element = document.getElementById(pair[0]);
       if (element) element.textContent = getUiCopy(pair[1]);
     });
     document.querySelectorAll(".gear-dialog-close").forEach(function (button) {
       button.setAttribute("aria-label", getUiCopy("dialogClose"));
+    });
+    // Pages légales dans la langue choisie (le français est à la racine du site).
+    document.querySelectorAll("[data-legal-page]").forEach(function (link) {
+      const language = state.language || "fr";
+      link.href = (language === "fr" ? "" : language + "/") + link.getAttribute("data-legal-page");
     });
     if (typeof syncProjectUi === "function" && refs.projectTitleName) syncProjectUi();
     if (refs.emptyState) {
@@ -3043,6 +3599,11 @@
       flushProjectSave();
     });
 
+    if (refs.studioBadge) refs.studioBadge.addEventListener("click", openStudioDialog);
+    bindRenderMonitor();
+    if (refs.lightViewToggle) refs.lightViewToggle.addEventListener("click", toggleLightView);
+    if (refs.lightContoursToggle) refs.lightContoursToggle.addEventListener("click", toggleLightContours);
+
     if (refs.gearDialog) {
       refs.gearDialog.addEventListener("click", function (event) {
         // Clic sur le voile (hors contenu) ou sur un bouton Fermer.
@@ -3404,8 +3965,8 @@
                   <button class="variant-btn" type="button" data-variant-id="${variantId}">
                     ${getVariantPreviewMarkup(variantId, variant)}
                     <span class="variant-copy">
-                      <strong>${escapeHtml(copy.short)}</strong>
-                      <span class="variant-meta">${escapeHtml(isolateNumbers(copy.size))}</span>
+                      <strong>${escapeHtml(copy.type || copy.short)}</strong>
+                      <span class="variant-meta">${escapeHtml(isolateNumbers([copy.short !== copy.type ? copy.short : "", copy.size].filter(Boolean).join(" · ")))}</span>
                       <span class="variant-meta">${escapeHtml(isolateNumbers(copy.height))}</span>
                     </span>
                   </button>
@@ -3422,6 +3983,12 @@
   }
 
   function getVariantVisualKind(variantId, family) {
+    if (variantId === "obj-box-black" || variantId === "obj-box-white" || variantId === "obj-box-black-long") return "object-box";
+    if (variantId === "obj-table-product") return "product-table";
+    if (variantId === "obj-window") return "window";
+    if (variantId === "obj-sheet") return "flat-panel";
+    if (variantId === "obj-board-white" || variantId === "obj-card-black") return "leaning-board";
+    if (variantId === "obj-lamp") return "desk-lamp";
     if (variantId.indexOf("softbox-octa") === 0) return "softbox-octa";
     if (variantId.indexOf("softbox-parabolic") === 0) return "softbox-parabolic";
     if (variantId.indexOf("softbox-rect") === 0) return "softbox-rect";
@@ -3431,7 +3998,9 @@
     if (variantId.indexOf("umbrella-") === 0) return "umbrella";
     if (variantId.indexOf("lantern-") === 0) return "lantern";
     if (variantId.indexOf("beauty-dish-") === 0) return "beauty-dish";
-    if (variantId.indexOf("ringlight-") === 0) return "ringlight";
+    if (variantId.indexOf("ringlight-") === 0 || variantId === "ringflash") return "ringlight";
+    if (variantId === "speedlight") return "speedlight";
+    if (variantId.indexOf("flash-") === 0 || variantId.indexOf("tungsten-") === 0) return "spot-head";
     if (variantId.indexOf("flash-head-") === 0 || variantId.indexOf("cob-led-") === 0 || variantId.indexOf("hmi-") === 0 || variantId.indexOf("fresnel-") === 0) return "spot-head";
     if (variantId.indexOf("projector-") === 0) return "spot-projector";
     if (variantId === "reflector-panel") return "flat-panel";
@@ -3490,7 +4059,10 @@
       "ringlight",
       "beauty-dish",
       "spot-head",
-      "spot-projector"
+      "speedlight",
+      "spot-projector",
+      "window",
+      "desk-lamp"
     ].indexOf(kind) !== -1;
   }
 
@@ -3502,7 +4074,10 @@
     if (kind === "striplight") return 74;
     if (kind === "beauty-dish") return 78;
     if (kind === "spot-head") return 80;
+    if (kind === "speedlight") return 70;
     if (kind === "spot-projector") return 84;
+    if (kind === "window") return 75;
+    if (kind === "desk-lamp") return 40;
     return 70;
   }
 
@@ -3701,7 +4276,8 @@
           label: item.label,
           power: typeof item.power === "number" ? item.power : null
         };
-      })
+      }),
+      studio: studioSnapshot()
     });
   }
 
@@ -3810,6 +4386,7 @@
     const preset = findPreset(presetId);
     if (!preset) return;
 
+    applyStudio(null);
     state.floorId = preset.floorId || FLOOR_COLORS[0].id;
     state.backdropId = preset.backdropId || BACKDROP_COLORS[3].id;
     state.items = [];
@@ -4089,11 +4666,745 @@
     const backdrop = getBackdropColor();
     const itemWord = state.items.length === 1 ? t("status.itemSingular") : t("status.itemPlural");
     refs.studioBadge.textContent = getUiCopy("studio", { width: STUDIO.width, depth: STUDIO.depth });
+    refs.studioBadge.title = getUiCopy("studioSizeTitle");
     refs.countBadge.textContent = `${state.items.length} ${itemWord} · ${getLocalizedColorLabel(floor)} / ${getLocalizedColorLabel(backdrop)}`;
+  }
+
+
+  // ---------------------------------------------------------------------------
+  // Aperçu de l'éclairage sur le plan et la vue 3D : pièce dans la pénombre, lumière des sources
+  // (même modèle que le rendu sur le sujet, js/light-field.js)
+  // ---------------------------------------------------------------------------
+  const ROOM_LIGHT = 0.2;
+  let lightFieldCache = null;
+
+  function getLightField() {
+    if (!state.lightView || !window.LiteLightField) return null;
+    const scene = buildRenderScene(true);
+    const key = JSON.stringify(scene);
+    if (lightFieldCache && lightFieldCache.key === key) return lightFieldCache;
+    const field = window.LiteLightField.createField(scene);
+    // Éclairement → luminosité affichée : le sujet (ou la source la plus forte) donne un ton clair, sans brûler.
+    // La courbe porte sur la luminance, puis la couleur est rendue à sa teinte : deux gélatines qui se croisent
+    // donnent la couleur du mélange au lieu d'un blanc saturé.
+    const gain = 1.5 / field.reference;
+    const toneRgb = function (e) {
+      const luminance = 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2];
+      if (luminance <= 1e-9) return [0, 0, 0];
+      const scale = 1.15 * (1 - Math.exp(-luminance * gain)) / luminance;
+      const rgb = [e[0] * scale, e[1] * scale, e[2] * scale];
+      const peak = Math.max(rgb[0], rgb[1], rgb[2]);
+      if (peak > 1) {
+        // Trop fort pour l'écran : on garde la teinte en éclaircissant vers le blanc.
+        const white = Math.min(1, (peak - 1) * 0.6);
+        for (let k = 0; k < 3; k += 1) rgb[k] = rgb[k] / peak * (1 - white) + white;
+      }
+      return rgb;
+    };
+    lightFieldCache = {
+      key: key,
+      scene: scene,
+      field: field,
+      toneRgb: toneRgb,
+      shade: function (point, normal) {
+        return toneRgb(field.at(point[0], point[1], Math.max(0.01, point[2]), normal));
+      }
+    };
+    return lightFieldCache;
+  }
+
+  // Lissage d'une grille (flou en boîte séparable, deux passes ≈ gaussien) : efface les marches des ombres.
+  function smoothGrid(values, cols, rows, channels) {
+    const temp = new Float32Array(values.length);
+    for (let pass = 0; pass < 2; pass += 1) {
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          for (let c = 0; c < channels; c += 1) {
+            let sum = 0;
+            let count = 0;
+            for (let k = -1; k <= 1; k += 1) {
+              const cc = col + k;
+              if (cc < 0 || cc >= cols) continue;
+              sum += values[(row * cols + cc) * channels + c];
+              count += 1;
+            }
+            temp[(row * cols + col) * channels + c] = sum / count;
+          }
+        }
+      }
+      for (let row = 0; row < rows; row += 1) {
+        for (let col = 0; col < cols; col += 1) {
+          for (let c = 0; c < channels; c += 1) {
+            let sum = 0;
+            let count = 0;
+            for (let k = -1; k <= 1; k += 1) {
+              const rr = row + k;
+              if (rr < 0 || rr >= rows) continue;
+              sum += temp[(rr * cols + col) * channels + c];
+              count += 1;
+            }
+            values[(row * cols + col) * channels + c] = sum / count;
+          }
+        }
+      }
+    }
+    return values;
+  }
+
+  // Carte de lumière d'une surface plane : sol (vu de dessus) ou fond (mur du fond).
+  function buildLightMap(lit, surface) {
+    // Pendant un déplacement, carte deux fois moins fine pour rester fluide ; nette au relâchement.
+    const coarse = Boolean(state.interaction);
+    const cacheKey = surface + (coarse ? ":coarse" : "");
+    lit.maps = lit.maps || {};
+    if (lit.maps[cacheKey]) return lit.maps[cacheKey];
+    const extentX = STUDIO.width;
+    const extentY = surface === "wall" ? STUDIO.backdropHeight : STUDIO.depth;
+    const cell = Math.max(0.05, Math.max(extentX, extentY) / 180) * (coarse ? 2 : 1);
+    const cols = Math.max(2, Math.round(extentX / cell));
+    const rows = Math.max(2, Math.round(extentY / cell));
+    const values = new Float32Array(cols * rows * 3);
+    const up = [0, 0, 1];
+    const front = [0, 1, 0];
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const x = (col + 0.5) * extentX / cols;
+        let e;
+        if (surface === "wall") {
+          e = lit.field.at(x, 0.02, extentY - (row + 0.5) * extentY / rows, front);
+        } else {
+          const y = (row + 0.5) * extentY / rows;
+          // Sur le plan, la bande du fond montre l'éclairage du fond lui-même.
+          e = y < STUDIO.backdropDepth && surface === "plan"
+            ? lit.field.at(x, 0.02, 1.2, front)
+            : lit.field.at(x, y, 0.02, up);
+        }
+        const index = (row * cols + col) * 3;
+        values[index] = e[0];
+        values[index + 1] = e[1];
+        values[index + 2] = e[2];
+      }
+    }
+    smoothGrid(values, cols, rows, 3);
+    const canvas = document.createElement("canvas");
+    canvas.width = cols;
+    canvas.height = rows;
+    const ctx = canvas.getContext("2d");
+    const image = ctx.createImageData(cols, rows);
+    for (let i = 0; i < cols * rows; i += 1) {
+      const rgb = lit.toneRgb([values[i * 3], values[i * 3 + 1], values[i * 3 + 2]]);
+      image.data[i * 4] = Math.round(255 * Math.min(1, rgb[0]));
+      image.data[i * 4 + 1] = Math.round(255 * Math.min(1, rgb[1]));
+      image.data[i * 4 + 2] = Math.round(255 * Math.min(1, rgb[2]));
+      image.data[i * 4 + 3] = 255;
+    }
+    ctx.putImageData(image, 0, 0);
+    lit.maps[cacheKey] = canvas;
+    return canvas;
+  }
+
+  // Faisceau de chaque source, vu de dessus ou en 3D : d'où part la lumière et où elle va.
+  // Plus dense près de la source ; étroit pour un snoot ou une grille, large et diffus pour une boîte.
+  function lightBeamShape(light, scene) {
+    const subject = scene.subject;
+    const toSubject = subject ? Math.hypot(subject.x - light.x, subject.y - light.y) : 2;
+    const length = Math.max(0.9, Math.min(4.2, toSubject * 1.25));
+    const half = Math.min(80, light.angle) * Math.PI / 180;
+    const narrow = light.angle < 30;
+    return {
+      length: length,
+      half: half,
+      // Opacité au départ : un faisceau étroit est dense, une grande boîte éclaire large et doux.
+      alpha: light.bounce ? 0.14 : narrow ? 0.5 : light.angle > 70 ? 0.24 : 0.34
+    };
+  }
+
+  function beamColor(light, alpha) {
+    const rgb = light.rgb || [1, 1, 1];
+    const peak = Math.max(rgb[0], rgb[1], rgb[2], 1e-6);
+    // Teinte de la source (gélatine, tungstène), éclaircie pour rester lisible sur le fond sombre.
+    const channel = function (v) { return Math.round(255 * Math.pow(Math.min(1, v / peak), 1 / 2.2) * 0.85 + 38); };
+    return `rgba(${channel(rgb[0])}, ${channel(rgb[1])}, ${channel(rgb[2])}, ${alpha})`;
+  }
+
+  function drawPlanBeams(ctx, metrics, lit) {
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    lit.field.lights.forEach(function (light) {
+      const flat = Math.hypot(light.aim[0], light.aim[1]);
+      if (flat < 0.05) return; // source tournée vers le bas : déjà visible sur la carte
+      const shape = lightBeamShape(light, lit.scene);
+      const heading = Math.atan2(light.aim[1], light.aim[0]);
+      const origin = studioToPlan(light.x, light.y, metrics);
+      const radius = shape.length * metrics.scale;
+      const gradient = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius);
+      gradient.addColorStop(0, beamColor(light, shape.alpha));
+      gradient.addColorStop(0.55, beamColor(light, shape.alpha * 0.35));
+      gradient.addColorStop(1, beamColor(light, 0));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.moveTo(origin.x, origin.y);
+      ctx.arc(origin.x, origin.y, radius, heading - shape.half, heading + shape.half);
+      ctx.closePath();
+      ctx.fill();
+      // Bords du faisceau en trait fin, qui s'estompe : on lit sa direction et son ouverture.
+      if (shape.half <= 78 * Math.PI / 180) {
+        const edge = ctx.createRadialGradient(origin.x, origin.y, 0, origin.x, origin.y, radius * 0.8);
+        edge.addColorStop(0, beamColor(light, 0.7));
+        edge.addColorStop(1, beamColor(light, 0));
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = Math.max(1, 1.2 * metrics.unit);
+        ctx.setLineDash([4 * metrics.unit, 4 * metrics.unit]);
+        [-1, 1].forEach(function (side) {
+          const a = heading + side * shape.half;
+          ctx.beginPath();
+          ctx.moveTo(origin.x, origin.y);
+          ctx.lineTo(origin.x + Math.cos(a) * radius * 0.8, origin.y + Math.sin(a) * radius * 0.8);
+          ctx.stroke();
+        });
+        ctx.setLineDash([]);
+      }
+    });
+    ctx.restore();
+  }
+
+  function convexHull(points) {
+    const list = points.slice().sort(function (a, b) { return a.x - b.x || a.y - b.y; });
+    function cross(o, a, b) { return (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x); }
+    const lower = [];
+    list.forEach(function (p) {
+      while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+      lower.push(p);
+    });
+    const upper = [];
+    list.slice().reverse().forEach(function (p) {
+      while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+      upper.push(p);
+    });
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+
+  function drawIsoBeams(ctx, metrics, lit) {
+    ctx.save();
+    // Les faisceaux restent dans la pièce (volume du plateau jusqu'à la hauteur du fond).
+    const W = STUDIO.width;
+    const D = STUDIO.depth;
+    const H = STUDIO.backdropHeight;
+    const room = convexHull([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0], [0, 0, H], [W, 0, H], [W, D, H], [0, D, H]].map(function (p) {
+      return isoProject(p[0], p[1], p[2], metrics);
+    }));
+    ctx.beginPath();
+    room.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.closePath();
+    ctx.clip();
+    ctx.globalCompositeOperation = "screen";
+    lit.field.lights.forEach(function (light) {
+      const shape = lightBeamShape(light, lit.scene);
+      const aim = light.aim;
+      // Base orthonormée autour de l'axe du faisceau.
+      const helper = Math.abs(aim[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+      let u = [aim[1] * helper[2] - aim[2] * helper[1], aim[2] * helper[0] - aim[0] * helper[2], aim[0] * helper[1] - aim[1] * helper[0]];
+      const un = Math.hypot(u[0], u[1], u[2]) || 1;
+      u = [u[0] / un, u[1] / un, u[2] / un];
+      const v = [aim[1] * u[2] - aim[2] * u[1], aim[2] * u[0] - aim[0] * u[2], aim[0] * u[1] - aim[1] * u[0]];
+      const length = shape.length * 0.8;
+      // Grandes sources : le cône est dessiné plus fermé (sinon il remplit toute la pièce).
+      const radius = Math.tan(Math.min(shape.half, 0.9)) * length;
+      const end = [light.x + aim[0] * length, light.y + aim[1] * length, light.z + aim[2] * length];
+      const points = [isoProject(light.x, light.y, light.z, metrics)];
+      for (let k = 0; k < 16; k += 1) {
+        const a = k / 16 * Math.PI * 2;
+        const c = Math.cos(a) * radius;
+        const s = Math.sin(a) * radius;
+        // Le faisceau s'arrête au sol.
+        points.push(isoProject(end[0] + u[0] * c + v[0] * s, end[1] + u[1] * c + v[1] * s, Math.max(0, end[2] + u[2] * c + v[2] * s), metrics));
+      }
+      const hull = convexHull(points);
+      const apex = points[0];
+      const tip = isoProject(end[0], end[1], Math.max(0, end[2]), metrics);
+      const gradient = ctx.createLinearGradient(apex.x, apex.y, tip.x, tip.y);
+      gradient.addColorStop(0, beamColor(light, shape.alpha * 0.9));
+      gradient.addColorStop(1, beamColor(light, 0));
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      hull.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+      ctx.closePath();
+      ctx.fill();
+    });
+    ctx.restore();
+  }
+
+  // Courbes d'égal éclairement (1 IL) : un posemètre à hauteur du visage, dôme tourné vers l'appareil,
+  // promené sur le plateau. 0 = la lecture sur le sujet.
+  const CONTOUR_MIN = -4;
+  const CONTOUR_MAX = 2;
+  function buildContours(lit) {
+    if (lit.contours) return lit.contours;
+    const scene = lit.scene;
+    const subject = scene.subject;
+    if (!subject) return (lit.contours = { segments: [], labels: [], backdrop: null });
+    const camera = scene.camera || { x: subject.x, y: subject.y + 2 };
+    let dir = [camera.x - subject.x, camera.y - subject.y, 0];
+    const dn = Math.hypot(dir[0], dir[1]) || 1;
+    dir = [dir[0] / dn, dir[1] / dn, 0];
+    const luminance = function (e) { return 0.2126 * e[0] + 0.7152 * e[1] + 0.0722 * e[2]; };
+    const reference = luminance(lit.field.at(subject.x, subject.y + dir[1] * 0.12, subject.faceZ, dir)) || lit.field.reference;
+    const cell = 0.1;
+    const y0 = STUDIO.backdropDepth;
+    const cols = Math.max(2, Math.round(STUDIO.width / cell));
+    const rows = Math.max(2, Math.round((STUDIO.depth - y0) / cell));
+    const values = new Float32Array(cols * rows);
+    for (let row = 0; row < rows; row += 1) {
+      for (let col = 0; col < cols; col += 1) {
+        const x = (col + 0.5) * STUDIO.width / cols;
+        const y = y0 + (row + 0.5) * (STUDIO.depth - y0) / rows;
+        values[row * cols + col] = luminance(lit.field.at(x, y, subject.faceZ, dir));
+      }
+    }
+    smoothGrid(values, cols, rows, 1);
+    for (let i = 0; i < values.length; i += 1) values[i] = Math.log2(Math.max(1e-6, values[i] / reference));
+    const px = function (col) { return (col + 0.5) * STUDIO.width / cols; };
+    const py = function (row) { return y0 + (row + 0.5) * (STUDIO.depth - y0) / rows; };
+    const segments = [];
+    for (let level = CONTOUR_MIN; level <= CONTOUR_MAX; level += 1) {
+      for (let row = 0; row < rows - 1; row += 1) {
+        for (let col = 0; col < cols - 1; col += 1) {
+          const a = values[row * cols + col];
+          const b = values[row * cols + col + 1];
+          const c = values[(row + 1) * cols + col + 1];
+          const d = values[(row + 1) * cols + col];
+          const points = [];
+          // Arêtes du carré : interpolation linéaire là où la courbe les traverse.
+          [[a, b, px(col), py(row), px(col + 1), py(row)], [b, c, px(col + 1), py(row), px(col + 1), py(row + 1)],
+            [c, d, px(col + 1), py(row + 1), px(col), py(row + 1)], [d, a, px(col), py(row + 1), px(col), py(row)]].forEach(function (edge) {
+            if ((edge[0] < level) === (edge[1] < level)) return;
+            const t = (level - edge[0]) / (edge[1] - edge[0]);
+            points.push([edge[2] + (edge[4] - edge[2]) * t, edge[3] + (edge[5] - edge[3]) * t]);
+          });
+          if (points.length >= 2) segments.push({ level: level, a: points[0], b: points[1] });
+          if (points.length === 4) segments.push({ level: level, a: points[2], b: points[3] });
+        }
+      }
+    }
+    // Une étiquette par courbe, près de l'horizontale du sujet, sans chevaucher les autres ni le sujet.
+    const labels = [];
+    for (let level = CONTOUR_MAX; level >= CONTOUR_MIN; level -= 1) {
+      const candidates = segments.filter(function (segment) { return segment.level === level; }).map(function (segment) {
+        const mx = (segment.a[0] + segment.b[0]) / 2;
+        const my = (segment.a[1] + segment.b[1]) / 2;
+        return { x: mx, y: my, level: level, cost: Math.abs(my - subject.y) * 2 + Math.abs(mx - subject.x) * 0.25 + (mx < subject.x ? 0.4 : 0) };
+      }).filter(function (c) {
+        if (Math.hypot(c.x - subject.x, c.y - subject.y) < 0.45) return false;
+        return labels.every(function (placed) { return Math.hypot(c.x - placed.x, (c.y - placed.y) * 2.2) > 0.75; });
+      }).sort(function (a, b) { return a.cost - b.cost; });
+      if (candidates.length) labels.push(candidates[0]);
+    }
+    const backdropReading = luminance(lit.field.at(subject.x, 0.02, Math.min(1.4, subject.faceZ), [0, 1, 0]));
+    lit.contours = {
+      segments: segments,
+      labels: labels,
+      backdrop: backdropReading > 0 ? Math.log2(backdropReading / reference) : null
+    };
+    return lit.contours;
+  }
+
+  function formatEv(value) {
+    const rounded = Math.round(value * 10) / 10;
+    const text = Math.abs(rounded).toLocaleString(state.language || "fr", { maximumFractionDigits: 1 });
+    const sign = rounded > 0 ? "+" : rounded < 0 ? "−" : "";
+    return `${sign}${text} ${getUiCopy("renderEv")}`;
+  }
+
+  function drawContourLabel(ctx, text, x, y, metrics) {
+    const fontSize = getPlanLabelFontSize(metrics) * 0.92;
+    ctx.font = canvasFont(fontSize, 600);
+    const width = ctx.measureText(isolateNumbers(text)).width + fontSize * 1.3;
+    const height = Math.round(fontSize * 1.7);
+    roundRect(ctx, x - width / 2, y - height / 2, width, height, height / 2);
+    ctx.fillStyle = "rgba(10, 11, 14, 0.8)";
+    ctx.fill();
+    ctx.fillStyle = "#f4efe6";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(isolateNumbers(text), x, y + fontSize * 0.06);
+  }
+
+  function drawPlanContours(ctx, metrics, lit) {
+    if (!state.lightContours || state.interaction) return;
+    const contours = buildContours(lit);
+    ctx.save();
+    roundRect(ctx, metrics.left, metrics.top, STUDIO.width * metrics.scale, STUDIO.depth * metrics.scale, PLAN_CORNER_RADIUS * metrics.unit);
+    ctx.clip();
+    ctx.lineCap = "round";
+    contours.segments.forEach(function (segment) {
+      const a = studioToPlan(segment.a[0], segment.a[1], metrics);
+      const b = studioToPlan(segment.b[0], segment.b[1], metrics);
+      // 0 (le sujet) en plein, les autres en plus fin.
+      ctx.strokeStyle = segment.level === 0 ? "rgba(255, 214, 150, 0.95)" : "rgba(255, 255, 255, 0.55)";
+      ctx.lineWidth = (segment.level === 0 ? 1.8 : 1) * metrics.unit;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    });
+    contours.labels.forEach(function (label) {
+      const p = studioToPlan(label.x, label.y, metrics);
+      drawContourLabel(ctx, label.level === 0 ? `0 ${getUiCopy("renderEv")}` : formatEv(label.level), p.x, p.y, metrics);
+    });
+    if (contours.backdrop !== null) {
+      const p = studioToPlan(STUDIO.width / 2, STUDIO.backdropDepth / 2, metrics);
+      drawContourLabel(ctx, `${getUiCopy("lightContoursBackdrop")} ${formatEv(contours.backdrop)}`, p.x, p.y, metrics);
+    }
+    ctx.restore();
+  }
+
+  // Sol et fond du plan : on assombrit la pièce, puis on ajoute la lumière reçue.
+  function drawPlanLightMap(ctx, metrics, lit) {
+    const left = metrics.left;
+    const top = metrics.top;
+    const width = STUDIO.width * metrics.scale;
+    const height = STUDIO.depth * metrics.scale;
+    ctx.save();
+    roundRect(ctx, left, top, width, height, PLAN_CORNER_RADIUS * metrics.unit);
+    ctx.clip();
+    ctx.fillStyle = "rgba(6, 7, 9, 0.82)";
+    ctx.fillRect(left, top, width, height);
+    ctx.globalCompositeOperation = "screen";
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(buildLightMap(lit, "plan"), left, top, width, height);
+    ctx.restore();
+    ctx.save();
+    roundRect(ctx, left, top, width, height, PLAN_CORNER_RADIUS * metrics.unit);
+    ctx.clip();
+    drawPlanBeams(ctx, metrics, lit);
+    ctx.restore();
+  }
+
+  function drawIsoLightMaps(ctx, metrics, lit) {
+    const W = STUDIO.width;
+    const D = STUDIO.depth;
+    const H = STUDIO.backdropHeight;
+    const sx = metrics.scaleX;
+    const sy = metrics.scaleY;
+    const sz = metrics.scaleZ;
+    function polygon(points) {
+      ctx.beginPath();
+      points.forEach(function (p, i) {
+        const q = isoProject(p[0], p[1], p[2], metrics);
+        if (i === 0) ctx.moveTo(q.x, q.y);
+        else ctx.lineTo(q.x, q.y);
+      });
+      ctx.closePath();
+    }
+    // Sol
+    const floorMap = buildLightMap(lit, "floor");
+    ctx.save();
+    polygon([[0, 0, 0], [W, 0, 0], [W, D, 0], [0, D, 0]]);
+    ctx.clip();
+    ctx.fillStyle = "rgba(6, 7, 9, 0.82)";
+    ctx.fill();
+    ctx.globalCompositeOperation = "screen";
+    const cx = W / floorMap.width;
+    const cy = D / floorMap.height;
+    ctx.transform(sx * cx, sy * cx, -sx * cy, sy * cy, metrics.originX - sx * (W - D) / 2, metrics.originY - sy * (W + D) / 2);
+    ctx.drawImage(floorMap, 0, 0);
+    ctx.restore();
+    // Fond
+    const wallMap = buildLightMap(lit, "wall");
+    ctx.save();
+    polygon([[0, 0, 0], [W, 0, 0], [W, 0, H], [0, 0, H]]);
+    ctx.clip();
+    ctx.fillStyle = "rgba(6, 7, 9, 0.82)";
+    ctx.fill();
+    ctx.globalCompositeOperation = "screen";
+    const wx = W / wallMap.width;
+    const wz = H / wallMap.height;
+    ctx.transform(sx * wx, sy * wx, 0, sz * wz, metrics.originX + (D / 2 - W / 2) * sx, metrics.originY - (W / 2 + D / 2) * sy - H * sz);
+    ctx.drawImage(wallMap, 0, 0);
+    ctx.restore();
+    drawIsoBeams(ctx, metrics, lit);
+  }
+
+  function syncLightViewToggle() {
+    if (!refs.lightViewToggle) return;
+    refs.lightViewToggle.classList.toggle("active", state.lightView);
+    refs.lightViewToggle.setAttribute("aria-pressed", state.lightView ? "true" : "false");
+    refs.lightViewToggle.title = getUiCopy("lightViewHint");
+    if (refs.lightViewToggleLabel) refs.lightViewToggleLabel.textContent = getUiCopy("lightView");
+    if (refs.lightContoursToggle) {
+      // Les courbes se lisent sur le plan, seulement quand l'aperçu de l'éclairage est allumé.
+      refs.lightContoursToggle.hidden = !state.lightView || state.primaryView === "iso";
+      refs.lightContoursToggle.classList.toggle("active", state.lightContours);
+      refs.lightContoursToggle.setAttribute("aria-pressed", state.lightContours ? "true" : "false");
+      refs.lightContoursToggle.title = getUiCopy("lightContoursHint");
+      if (refs.lightContoursLabel) refs.lightContoursLabel.textContent = getUiCopy("lightContours");
+    }
+  }
+
+  function toggleLightContours() {
+    state.lightContours = !state.lightContours;
+    try { window.localStorage.setItem(STORAGE_KEY_LIGHT_CONTOURS, state.lightContours ? "1" : "0"); } catch (error) { /* visite seulement */ }
+    renderAll();
+  }
+
+  function toggleLightView() {
+    state.lightView = !state.lightView;
+    try { window.localStorage.setItem(STORAGE_KEY_LIGHT_VIEW, state.lightView ? "1" : "0"); } catch (error) { /* visite seulement */ }
+    renderAll();
+  }
+
+  // ---------------------------------------------------------------------------
+  // Rendu sur le sujet (js/light-preview.js, chargé à la première ouverture)
+  // ---------------------------------------------------------------------------
+  let lightPreview = null;
+  let lightPreviewLoading = null;
+
+  const SUBJECT_FACE_HEIGHT = { "subject-adult": 1.62, "subject-couple": 1.62, "subject-child": 1.15 };
+  const CAMERA_HEIGHT = { "camera-standard": 1.6, "camera-high": 2.2, "camera-video": 1.5 };
+
+  // Le plan, décrit pour le rendu : sujet, appareil et chaque élément avec sa taille et sa puissance.
+  function buildRenderScene(allowNoSubject) {
+    const subjectItem = state.items.find(function (item) { return item.variantId.indexOf("subject-") === 0; })
+      || state.items.find(function (item) { return item.variantId === "obj-table-product" || item.variantId.indexOf("table-") === 0; });
+    if (!subjectItem && !allowNoSubject) return null;
+    const cameraItem = state.items.find(function (item) { return item.variantId.indexOf("camera-") === 0; });
+    return {
+      studio: { width: STUDIO.width, depth: STUDIO.depth },
+      backdropColor: getBackdropColor(),
+      floorColor: getFloorColor(),
+      subject: subjectItem ? {
+        x: subjectItem.x,
+        y: subjectItem.y,
+        faceZ: SUBJECT_FACE_HEIGHT[subjectItem.variantId] || (subjectItem.variantId.indexOf("subject-") === 0 ? 1.62 : 1.0),
+        kind: subjectItem.variantId === "subject-child" ? "child" : "adult"
+      } : null,
+      camera: cameraItem ? { x: cameraItem.x, y: cameraItem.y, z: CAMERA_HEIGHT[cameraItem.variantId] || 1.6 } : null,
+      items: state.items.filter(function (item) {
+        return item !== subjectItem && item !== cameraItem && item.variantId.indexOf("subject-") !== 0 && item.variantId.indexOf("camera-") !== 0;
+      }).map(function (item) {
+        const variant = ITEM_VARIANTS[item.variantId] || {};
+        const kind = getVariantVisualKind(item.variantId, variant.family);
+        const emitter = isEmitterVisualKind(kind);
+        return {
+          id: item.id,
+          variantId: item.variantId,
+          kind: kind,
+          emitter: emitter,
+          x: item.x,
+          y: item.y,
+          rotation: item.rotation,
+          power: emitter ? (typeof item.power === "number" ? item.power : getDefaultPowerPercent(kind)) : null,
+          width: variant.width,
+          depth: variant.depth,
+          height: variant.height
+        };
+      })
+    };
+  }
+
+  function showRenderMessage(text) {
+    if (!refs.renderMessage) return;
+    refs.renderMessage.textContent = text || "";
+    refs.renderMessage.hidden = !text;
+  }
+
+  function webglAvailable() {
+    try {
+      const canvas = document.createElement("canvas");
+      return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function ensureLightPreview() {
+    if (lightPreview || lightPreviewLoading) return lightPreviewLoading;
+    if (!webglAvailable()) {
+      showRenderMessage(getUiCopy("renderNoWebgl"));
+      return null;
+    }
+    showRenderMessage(getUiCopy("renderLoading"));
+    lightPreviewLoading = import(new URL("light-preview.js", SCRIPT_URL).href).then(function (module) {
+      lightPreview = module.createLightPreview(refs.renderView, {
+        subject: state.render.subject,
+        skin: state.render.skin,
+        compare: state.render.compare,
+        framing: state.render.framing,
+        exposure: state.render.exposure / 3
+      });
+      lightPreview.ready.then(function () { updateLightPreview(); });
+      updateLightPreview();
+      return lightPreview;
+    }).catch(function () {
+      lightPreviewLoading = null;
+      showRenderMessage(getUiCopy("renderError"));
+    });
+    return lightPreviewLoading;
+  }
+
+  function updateLightPreview() {
+    if (!state.render.open || !lightPreview) return;
+    const scene = buildRenderScene();
+    const canvas = refs.renderView ? refs.renderView.querySelector("canvas") : null;
+    if (!scene) {
+      showRenderMessage(getUiCopy("renderNoSubject"));
+      if (canvas) canvas.style.visibility = "hidden";
+      return;
+    }
+    if (canvas) canvas.style.visibility = "visible";
+    showRenderMessage("");
+    lightPreview.update(scene);
+  }
+
+  function formatExposure(thirds) {
+    if (!thirds) return "0 " + getUiCopy("renderEv");
+    const sign = thirds > 0 ? "+" : "−";
+    const whole = Math.floor(Math.abs(thirds) / 3);
+    const rest = Math.abs(thirds) % 3;
+    const fraction = rest === 1 ? "⅓" : rest === 2 ? "⅔" : "";
+    return sign + (whole ? String(whole) : "") + (whole && fraction ? " " : "") + (fraction || (whole ? "" : "0")) + " " + getUiCopy("renderEv");
+  }
+
+  function syncRenderMonitorUi() {
+    const render = state.render;
+    if (refs.renderToggle) {
+      refs.renderToggle.classList.toggle("active", render.open);
+      refs.renderToggle.setAttribute("aria-pressed", render.open ? "true" : "false");
+      refs.renderToggle.title = getUiCopy("renderToggleHint");
+    }
+    if (refs.renderToggleLabel) refs.renderToggleLabel.textContent = getUiCopy("renderToggle");
+    if (!refs.renderMonitor) return;
+    // Sur téléphone, le panneau est fixé en bas de l'écran : il doit sortir du plateau
+    // (dont les effets visuels empêcheraient la position fixe).
+    const host = window.matchMedia("(max-width: 700px)").matches ? document.body : refs.stageCanvasWrap;
+    if (host && refs.renderMonitor.parentNode !== host) host.appendChild(refs.renderMonitor);
+    refs.renderMonitor.hidden = !render.open;
+    document.body.classList.toggle("has-render-sheet", render.open && host === document.body);
+    refs.renderMonitor.classList.toggle("is-large", render.large);
+    if (refs.stageCanvasWrap) refs.stageCanvasWrap.classList.toggle("has-render-monitor", render.open);
+    const copy = {
+      renderTitle: getUiCopy("renderTitle"),
+      renderNote: getUiCopy(render.subject === "face" ? "renderNoteFace" : "renderNoteObjects"),
+      renderCredit: getUiCopy("renderCredit")
+    };
+    Object.keys(copy).forEach(function (id) {
+      const node = document.getElementById(id);
+      if (node) node.textContent = copy[id];
+    });
+    if (refs.renderEnlarge) {
+      const label = getUiCopy(render.large ? "renderShrink" : "renderEnlarge");
+      refs.renderEnlarge.setAttribute("aria-pressed", render.large ? "true" : "false");
+      refs.renderEnlarge.setAttribute("aria-label", label);
+      refs.renderEnlarge.title = label;
+    }
+    if (refs.renderClose) {
+      refs.renderClose.setAttribute("aria-label", getUiCopy("renderClose"));
+      refs.renderClose.title = getUiCopy("renderClose");
+    }
+    refs.renderMonitor.querySelectorAll("[data-render-subject]").forEach(function (button) {
+      const value = button.getAttribute("data-render-subject");
+      button.textContent = getUiCopy(value === "face" ? "renderFace" : "renderObjects");
+      button.setAttribute("aria-pressed", value === render.subject ? "true" : "false");
+    });
+    refs.renderMonitor.querySelectorAll("[data-render-skin]").forEach(function (button) {
+      const value = button.getAttribute("data-render-skin");
+      if (value === "plaster") {
+        button.textContent = getUiCopy("renderPlaster");
+      } else {
+        // Pastille : le nom de la teinte pour les lecteurs d'écran et au survol.
+        const name = getUiCopy("renderTone" + value.slice(4));
+        button.setAttribute("aria-label", name);
+        button.title = name;
+      }
+      button.setAttribute("aria-pressed", !render.compare && value === render.skin ? "true" : "false");
+      button.disabled = render.subject !== "face";
+    });
+    refs.renderMonitor.querySelectorAll("[data-render-compare]").forEach(function (button) {
+      button.textContent = getUiCopy("renderCompare");
+      button.title = getUiCopy("renderCompareHint");
+      button.setAttribute("aria-pressed", render.compare ? "true" : "false");
+      button.disabled = render.subject !== "face";
+    });
+    const toneGroup = document.getElementById("renderSkinGroup");
+    if (toneGroup) toneGroup.setAttribute("aria-label", getUiCopy("renderSkin"));
+    refs.renderMonitor.querySelectorAll("[data-render-framing]").forEach(function (button) {
+      const value = button.getAttribute("data-render-framing");
+      button.textContent = getUiCopy(value === "bust" ? "renderBust" : "renderPortrait");
+      button.setAttribute("aria-pressed", value === render.framing ? "true" : "false");
+      button.disabled = render.subject !== "face";
+    });
+    refs.renderMonitor.querySelectorAll("[data-render-exposure]").forEach(function (button) {
+      const up = button.getAttribute("data-render-exposure") === "1";
+      button.setAttribute("aria-label", getUiCopy(up ? "renderExposureUp" : "renderExposureDown"));
+      button.disabled = up ? render.exposure >= 6 : render.exposure <= -6;
+    });
+    if (refs.renderExposureValue) refs.renderExposureValue.textContent = formatExposure(render.exposure);
+    const group = document.getElementById("renderExposureGroup");
+    if (group) group.setAttribute("aria-label", getUiCopy("renderExposure"));
+  }
+
+  function setRenderOption(changes) {
+    const layoutChanged = "open" in changes || "large" in changes;
+    Object.assign(state.render, changes);
+    saveRenderPreference();
+    if (layoutChanged) renderAll();
+    syncRenderMonitorUi();
+    if (state.render.open) {
+      ensureLightPreview();
+      if (lightPreview) {
+        lightPreview.set({
+          subject: state.render.subject,
+          skin: state.render.skin,
+          compare: state.render.compare,
+          framing: state.render.framing,
+          exposure: state.render.exposure / 3
+        });
+        updateLightPreview();
+      }
+    }
+  }
+
+  function bindRenderMonitor() {
+    if (refs.renderToggle) {
+      refs.renderToggle.addEventListener("click", function () {
+        setRenderOption({ open: !state.render.open });
+      });
+    }
+    if (refs.renderClose) refs.renderClose.addEventListener("click", function () {
+      setRenderOption({ open: false });
+      if (refs.renderToggle) refs.renderToggle.focus();
+    });
+    if (refs.renderEnlarge) refs.renderEnlarge.addEventListener("click", function () {
+      setRenderOption({ large: !state.render.large });
+      if (lightPreview) lightPreview.resize();
+    });
+    if (refs.renderMonitor) {
+      refs.renderMonitor.addEventListener("click", function (event) {
+        const subject = event.target.closest("[data-render-subject]");
+        const skin = event.target.closest("[data-render-skin]");
+        const framing = event.target.closest("[data-render-framing]");
+        const exposure = event.target.closest("[data-render-exposure]");
+        if (subject) setRenderOption({ subject: subject.getAttribute("data-render-subject") });
+        const compare = event.target.closest("[data-render-compare]");
+        if (skin) setRenderOption({ skin: skin.getAttribute("data-render-skin"), compare: false });
+        if (compare) setRenderOption({ compare: !state.render.compare });
+        if (framing) setRenderOption({ framing: framing.getAttribute("data-render-framing") });
+        if (exposure) {
+          const step = exposure.getAttribute("data-render-exposure") === "1" ? 1 : -1;
+          setRenderOption({ exposure: clamp(state.render.exposure + step, -6, 6) });
+        }
+      });
+    }
+    if (window.ResizeObserver && refs.renderView) {
+      new ResizeObserver(function () { if (lightPreview) lightPreview.resize(); }).observe(refs.renderView);
+    }
   }
 
   function renderAll() {
     syncCompactLibraryUi();
+    syncRenderMonitorUi();
+    syncLightViewToggle();
     syncStageViewUi();
     resizeCanvas(refs.planCanvas);
     resizeCanvas(refs.isoCanvas);
@@ -4107,6 +5418,10 @@
     syncMenus();
     drawPlanView();
     drawIsoView();
+    if (state.render.open) {
+      ensureLightPreview();
+      updateLightPreview();
+    }
     syncEmptyState();
     maybeShowRotateHint();
     scheduleHistoryCommit();
@@ -4173,6 +5488,7 @@
     }
     if (!data || !Array.isArray(data.items)) return false;
     const selectedId = state.selectedId;
+    applyStudio(data.studio);
     state.floorId = FLOOR_COLORS.some(function (c) { return c.id === data.floorId; }) ? data.floorId : FLOOR_COLORS[0].id;
     state.backdropId = BACKDROP_COLORS.some(function (c) { return c.id === data.backdropId; }) ? data.backdropId : BACKDROP_COLORS[3].id;
     state.items = [];
@@ -4313,7 +5629,7 @@
   // Forme compacte pour le lien : [variante, x, y, rotation, nom, puissance].
   function compactScene() {
     const data = JSON.parse(snapshotScene());
-    return {
+    const compact = {
       v: 1,
       f: data.floorId,
       b: data.backdropId,
@@ -4323,6 +5639,8 @@
         return row;
       })
     };
+    if (data.studio) compact.s = [data.studio.width, data.studio.depth, data.studio.backdropDepth];
+    return compact;
   }
 
   function expandScene(compact) {
@@ -4341,7 +5659,10 @@
           label: typeof row[4] === "string" ? row[4] : undefined,
           power: typeof row[5] === "number" ? row[5] : null
         };
-      })
+      }),
+      studio: Array.isArray(compact.s) && compact.s.length >= 2
+        ? { width: Number(compact.s[0]), depth: Number(compact.s[1]), backdropDepth: compact.s.length >= 3 ? Number(compact.s[2]) : 0.75 }
+        : undefined
     });
   }
 
@@ -4457,6 +5778,8 @@
     try {
       const data = JSON.parse(await file.text());
       const scene = data && data.format === PROJECT_FORMAT ? data.scene : data;
+      // Fichiers enregistrés avant que le plateau porte sa taille : on reprend celle du fichier.
+      if (scene && !scene.studio && data && data.studio) scene.studio = data.studio;
       if (scene && Array.isArray(scene.items)) snapshot = JSON.stringify(scene);
     } catch (error) {
       snapshot = null;
@@ -4768,6 +6091,69 @@
     flushProjectSave();
     renderProjectsList();
     showDialog(refs.projectsDialog);
+  }
+
+  // Réglage de la taille du studio (partagée avec l'appli Android par le lien et le fichier).
+  function openStudioDialog() {
+    let dialog = document.getElementById("studioDialog");
+    if (!dialog) {
+      dialog = document.createElement("dialog");
+      dialog.className = "gear-dialog";
+      dialog.id = "studioDialog";
+      dialog.setAttribute("aria-labelledby", "studioDialogTitle");
+      document.body.appendChild(dialog);
+      dialog.addEventListener("click", function (event) {
+        if (event.target === dialog || event.target.closest("[data-studio-close]")) dialog.close();
+        const preset = event.target.closest("[data-studio-size]");
+        if (preset) {
+          const parts = preset.getAttribute("data-studio-size").split("x");
+          dialog.querySelector("#studioWidthInput").value = parts[0];
+          dialog.querySelector("#studioDepthInput").value = parts[1];
+        }
+      });
+      dialog.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const width = parseFloat(String(dialog.querySelector("#studioWidthInput").value).replace(",", "."));
+        const depth = parseFloat(String(dialog.querySelector("#studioDepthInput").value).replace(",", "."));
+        if (!(width >= 1.5 && width <= 30 && depth >= 1.5 && depth <= 30)) {
+          dialog.querySelector("#studioWidthInput").focus();
+          return;
+        }
+        applyStudio({ width: width, depth: depth, backdropDepth: Math.min(0.75, depth / 4) });
+        state.items.forEach(function (item) {
+          item.x = clamp(item.x, 0, STUDIO.width);
+          item.y = clamp(item.y, 0, STUDIO.depth);
+        });
+        dialog.close();
+        renderAll();
+        scheduleHistoryCommit();
+      });
+    }
+    const sizes = [[3, 4], [5, 4], [8, 6]];
+    dialog.innerHTML = `
+      <form method="dialog">
+        <div class="gear-dialog-head">
+          <h2 id="studioDialogTitle">${escapeHtml(getUiCopy("studioSizeTitle"))}</h2>
+          <button class="gear-dialog-close" type="button" data-studio-close aria-label="${escapeHtml(getUiCopy("studioSizeCancel"))}">&times;</button>
+        </div>
+        <div class="gear-dialog-body">
+          <p>${escapeHtml(getUiCopy("studioSizeHint"))}</p>
+          <div class="studio-size-presets">
+            ${sizes.map(function (size) {
+              return `<button class="stage-empty-button" type="button" data-studio-size="${size[0]}x${size[1]}">${isolateNumbers(`${size[0]} × ${size[1]} m`)}</button>`;
+            }).join("")}
+          </div>
+          <div class="studio-size-fields">
+            <label>${escapeHtml(getUiCopy("studioSizeWidth"))}<input id="studioWidthInput" type="number" inputmode="decimal" min="1.5" max="30" step="0.1" value="${STUDIO.width}"></label>
+            <label>${escapeHtml(getUiCopy("studioSizeDepth"))}<input id="studioDepthInput" type="number" inputmode="decimal" min="1.5" max="30" step="0.1" value="${STUDIO.depth}"></label>
+          </div>
+        </div>
+        <div class="gear-dialog-actions">
+          <button class="stage-empty-button is-primary" type="submit">${escapeHtml(getUiCopy("studioSizeApply"))}</button>
+          <button class="stage-empty-button" type="button" data-studio-close>${escapeHtml(getUiCopy("studioSizeCancel"))}</button>
+        </div>
+      </form>`;
+    showDialog(dialog);
   }
 
   function showDialog(dialog) {
@@ -5488,9 +6874,15 @@
 
     drawPlanBackdrop(ctx, metrics, backdrop.color);
     drawPlanGrid(ctx, metrics);
+    // Aperçu de l'éclairage (à l'écran seulement, pas dans les exports).
+    const lit = targetCtx ? null : getLightField();
+    if (lit) {
+      drawPlanLightMap(ctx, metrics, lit);
+      if (!compact) drawPlanContours(ctx, metrics, lit);
+    }
     if (!compact) drawPlanMeasures(ctx, metrics);
 
-    drawPlanItems(ctx, metrics);
+    drawPlanItems(ctx, metrics, lit);
 
     if (compact) {
       planLabelQueue = [];
@@ -5613,6 +7005,14 @@
     ctx.restore();
   }
 
+  // Gélatines : couleur du faisceau sur le plan.
+  const GEL_BEAM_COLORS = {
+    "flash-gel-orange": "rgba(255, 150, 60, 0.26)",
+    "flash-gel-blue": "rgba(90, 150, 255, 0.26)",
+    "flash-gel-red": "rgba(240, 60, 70, 0.26)",
+    "flash-gel-teal": "rgba(40, 200, 200, 0.26)"
+  };
+
   function getPlanBeamConfig(item) {
     const kind = getVariantVisualKind(item.variantId, item.family);
     if (kind === "camera") return { lengthMeters: 2.7, widthMeters: 0.55, color: "rgba(116, 180, 255, 0.14)" };
@@ -5621,21 +7021,34 @@
     if (kind === "tube") return { lengthMeters: 2.2, widthMeters: 0.3, color: "rgba(179, 228, 255, 0.14)" };
     if (kind === "led-panel" || kind === "ringlight") return { lengthMeters: 2.2, widthMeters: 0.6, color: "rgba(255, 236, 198, 0.15)" };
     if (kind === "umbrella" || kind === "lantern") return { lengthMeters: 2.4, widthMeters: 0.92, color: "rgba(255, 237, 206, 0.15)" };
-    if (kind === "beauty-dish" || kind === "spot-head") return { lengthMeters: 2.8, widthMeters: 0.38, color: "rgba(255, 225, 157, 0.18)" };
+    if (kind === "spot-head" && GEL_BEAM_COLORS[item.variantId]) return { lengthMeters: 2.8, widthMeters: 0.38, color: GEL_BEAM_COLORS[item.variantId] };
+    if (item.variantId === "flash-snoot") return { lengthMeters: 3.0, widthMeters: 0.14, color: "rgba(255, 225, 157, 0.22)" };
+    if (item.variantId === "flash-grid-20") return { lengthMeters: 3.0, widthMeters: 0.2, color: "rgba(255, 225, 157, 0.2)" };
+    if (item.variantId === "flash-grid-40") return { lengthMeters: 2.9, widthMeters: 0.3, color: "rgba(255, 225, 157, 0.19)" };
+    if (item.variantId === "flash-background") return { lengthMeters: 1.8, widthMeters: 1.2, color: "rgba(255, 225, 157, 0.14)" };
+    if (kind === "beauty-dish" || kind === "spot-head" || kind === "speedlight") return { lengthMeters: 2.8, widthMeters: 0.38, color: "rgba(255, 225, 157, 0.18)" };
     if (kind === "spot-projector") return { lengthMeters: 3.1, widthMeters: 0.22, color: "rgba(255, 219, 140, 0.22)" };
+    if (kind === "window") return { lengthMeters: 3.0, widthMeters: 1.1, color: "rgba(214, 234, 255, 0.18)" };
+    if (kind === "desk-lamp") return { lengthMeters: 1.6, widthMeters: 0.4, color: "rgba(255, 214, 140, 0.16)" };
     return null;
   }
 
 
   // Elements du plan : faisceaux lumineux au sol, puis modeles 3D vus de dessus.
-  function drawPlanItems(ctx, metrics) {
-    state.items.forEach(function (item) {
-      const beam = getPlanBeamConfig(item);
-      if (beam) drawPlanBeam(ctx, item, metrics, beam.lengthMeters, beam.widthMeters, beam.color);
-    });
+  function drawPlanItems(ctx, metrics, lit) {
+    if (!lit) {
+      state.items.forEach(function (item) {
+        const beam = getPlanBeamConfig(item);
+        if (beam) drawPlanBeam(ctx, item, metrics, beam.lengthMeters, beam.widthMeters, beam.color);
+      });
+    }
     const view = StudioModels.planView(function (p) {
       return [metrics.left + p[0] * metrics.scale, metrics.top + p[1] * metrics.scale];
     }, Math.max(0.6, (metrics.px || 1) * 0.8));
+    if (lit) {
+      view.lightField = lit.shade;
+      view.roomLight = ROOM_LIGHT;
+    }
     StudioModels.render(ctx, getItemModelInstances(state.items), view);
   }
 
@@ -6172,14 +7585,23 @@
     ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     drawIsoStudio(ctx, metrics, floor.color, backdrop.color);
-    state.items.forEach(function (item) {
-      drawIsoLightSpread(ctx, item, metrics);
-    });
+    const lit = targetCtx ? null : getLightField();
+    if (lit) {
+      drawIsoLightMaps(ctx, metrics, lit);
+    } else {
+      state.items.forEach(function (item) {
+        drawIsoLightSpread(ctx, item, metrics);
+      });
+    }
 
     const view = StudioModels.isoView(function (p) {
       const q = isoProject(p[0], p[1], p[2], metrics);
       return [q.x, q.y];
     }, Math.max(0.6, getCanvasPixelRatio(refs.isoCanvas, canvasWidth, canvasHeight) * 0.8));
+    if (lit) {
+      view.lightField = lit.shade;
+      view.roomLight = ROOM_LIGHT;
+    }
     StudioModels.render(ctx, getItemModelInstances(state.items), view);
   }
 
@@ -6513,9 +7935,43 @@
   // Zone du canvas plan non couverte par la vignette secondaire (en pixels canvas).
   // Calculee a chaque rendu ; ignoree pour les exports qui ont leur propre taille.
   // Renvoie true si l'etat replie/deplie de la vignette a change.
+  // Fenêtre « Rendu » ouverte : le plan se place à côté (ou au-dessus sur mobile) pour rester manipulable.
+  function computePlanRegionAvoidingRender() {
+    const canvas = refs.planCanvas;
+    const monitor = refs.renderMonitor;
+    if (!canvas || !monitor || monitor.hidden || state.primaryView === "iso") return null;
+    const canvasRect = canvas.getBoundingClientRect();
+    const monitorRect = monitor.getBoundingClientRect();
+    if (!canvasRect.width || !canvasRect.height || !monitorRect.width) return null;
+    const ratio = canvas.width / canvasRect.width;
+    const gap = 12;
+    const W = canvasRect.width;
+    const H = canvasRect.height;
+    const left = monitorRect.left - canvasRect.left;
+    const right = monitorRect.right - canvasRect.left;
+    const top = monitorRect.top - canvasRect.top;
+    const candidates = [
+      { x: 0, y: 0, w: left - gap, h: H },
+      { x: right + gap, y: 0, w: W - right - gap, h: H },
+      { x: 0, y: 0, w: W, h: top - gap }
+    ].filter(function (region) { return region.w > 160 && region.h > 140; });
+    if (!candidates.length) return null;
+    function fitScale(region) {
+      return Math.min(region.w / STUDIO.width, region.h / STUDIO.depth);
+    }
+    const best = candidates.reduce(function (a, b) { return fitScale(b) > fitScale(a) ? b : a; });
+    return { canvasWidth: canvas.width, canvasHeight: canvas.height, x: best.x * ratio, y: best.y * ratio, w: best.w * ratio, h: best.h * ratio };
+  }
+
   function updatePlanRegion() {
     const wasCollapsed = state.insetCollapsed;
     state.planRegion = null;
+    if (state.render.open && state.primaryView !== "iso") {
+      // La vignette 3D cède sa place au rendu.
+      state.insetCollapsed = true;
+      state.planRegion = computePlanRegionAvoidingRender();
+      return wasCollapsed !== state.insetCollapsed;
+    }
     const region = computePlanRegionAvoidingInset();
 
     if (state.primaryView === "iso") {
@@ -6902,6 +8358,104 @@
         state.language = previous;
       }
     },
+    // Catalogue complet dans une langue, pour l'application Android (scripts/generate-android-catalog.mjs).
+    catalogExport: function (language) {
+      const previous = state.language;
+      state.language = LANGUAGE_OPTIONS.some(function (option) { return option.id === language; }) ? language : previous;
+      try {
+        const colors = function (list) {
+          return list.map(function (entry) { return { id: entry.id, label: getLocalizedColorLabel(entry), color: entry.color }; });
+        };
+        const variants = {};
+        Object.keys(ITEM_VARIANTS).forEach(function (variantId) {
+          const variant = ITEM_VARIANTS[variantId];
+          const copy = getLocalizedVariantCopy(variantId, variant);
+          variants[variantId] = {
+            family: variant.family,
+            shape: variant.shape,
+            width: variant.width,
+            depth: variant.depth,
+            height: variant.height,
+            typeKey: variant.typeLabel,
+            type: copy.type,
+            short: copy.short,
+            title: getLocalizedVariantTitle(variantId, variant),
+            size: copy.size,
+            heightLabel: copy.height,
+            description: variant.description,
+            // Pour le modèle de lumière de l'appli (même calcul que js/light-field.js).
+            kind: getVariantVisualKind(variantId, variant.family) || "",
+            emitter: isEmitterVisualKind(getVariantVisualKind(variantId, variant.family)),
+            defaultPower: getDefaultPowerPercent(getVariantVisualKind(variantId, variant.family))
+          };
+        });
+        return {
+          format: "lite-studio-catalog",
+          version: 1,
+          language: state.language,
+          studio: STUDIO,
+          floors: colors(FLOOR_COLORS),
+          backdrops: colors(BACKDROP_COLORS),
+          variants: variants,
+          palette: PALETTE_CATEGORIES.map(function (category) {
+            return {
+              id: category.id,
+              label: getLocalizedPaletteCategoryLabel(category),
+              groups: category.groups.map(function (group, index) {
+                const copy = getLocalizedPaletteGroupCopy(category.id, index, group);
+                return { title: copy.title, description: copy.description, variants: group.variants.slice() };
+              })
+            };
+          }),
+          presets: STUDIO_PRESET_CATEGORIES.map(function (category) {
+            const copy = getLocalizedPresetCategory(category);
+            return {
+              id: category.id,
+              label: copy.label,
+              description: copy.description,
+              presets: category.presets.map(function (preset) {
+                return {
+                  id: preset.id,
+                  name: getLocalizedPresetName(preset),
+                  summary: getLocalizedPresetSummary(preset),
+                  floorId: preset.floorId,
+                  backdropId: preset.backdropId,
+                  items: preset.items.map(function (item) {
+                    return { variantId: item.variantId, x: item.x, y: item.y, rotation: item.rotation, power: typeof item.power === "number" ? item.power : null };
+                  })
+                };
+              })
+            };
+          })
+        };
+      } finally {
+        state.language = previous;
+      }
+    },
+    // Vue de dessus d'un element seul, sans sol ni fond, pour l'application Android.
+    // Rend une image carree centree sur l'element (rotation 0) et sa taille en metres.
+    spriteExport: function (variantId, pixelsPerMeter) {
+      const variant = ITEM_VARIANTS[variantId];
+      if (!variant) return null;
+      const ppm = pixelsPerMeter || 160;
+      const model = getVariantModel(variantId, variant);
+      const meters = Math.max(model.width, model.depth, 0.3) * 1.25 + 0.4;
+      const size = Math.round(meters * ppm);
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const view = StudioModels.planView(function (p) {
+        return [size / 2 + p[0] * ppm, size / 2 + p[1] * ppm];
+      }, Math.max(0.6, ppm / 200));
+      StudioModels.render(ctx, [{ model: model, x: 0, y: 0, rotation: 0 }], view);
+      return { meters: meters, png: canvas.toDataURL("image/png") };
+    },
+    thumbnailExport: function (variantId) {
+      const variant = ITEM_VARIANTS[variantId];
+      if (!variant) return null;
+      return StudioModels.thumbnail(getVariantVisualKind(variantId, variant.family), variantId, variant, 300, 184, 1);
+    },
     gearList: function (language) {
       const previous = state.language;
       state.language = LANGUAGE_OPTIONS.some(function (option) { return option.id === language; }) ? language : previous;
@@ -6910,6 +8464,10 @@
       } finally {
         state.language = previous;
       }
+    },
+    // Description du plateau telle que la vue Rendu la reçoit (tests et captures).
+    renderScene: function () {
+      return buildRenderScene(true);
     },
     renderView: function (view, width, height) {
       const canvas = document.createElement("canvas");

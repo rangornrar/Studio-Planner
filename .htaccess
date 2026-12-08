@@ -1,0 +1,42 @@
+# LITE Studio — réglages Apache (hébergement LWS). Ignoré par les autres serveurs.
+
+# Compression des textes (HTML, CSS, JS, JSON, SVG, données du rendu).
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript text/javascript application/json application/manifest+json image/svg+xml application/xml
+  AddOutputFilterByType DEFLATE model/gltf-binary application/octet-stream
+</IfModule>
+
+# Types des fichiers du site.
+<IfModule mod_mime.c>
+  AddType application/manifest+json .webmanifest
+  AddType text/javascript .mjs
+  AddType model/gltf-binary .glb
+  AddType font/woff2 .woff2
+  AddType image/webp .webp
+</IfModule>
+
+# Cache : pages courtes (mises à jour visibles vite), fichiers versionnés (?v=) et médias longs.
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresDefault "access plus 1 hour"
+  ExpiresByType text/html "access plus 10 minutes"
+  ExpiresByType text/css "access plus 30 days"
+  ExpiresByType text/javascript "access plus 30 days"
+  ExpiresByType application/javascript "access plus 30 days"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/svg+xml "access plus 30 days"
+  ExpiresByType model/gltf-binary "access plus 30 days"
+  ExpiresByType application/octet-stream "access plus 30 days"
+</IfModule>
+
+# Sécurité de base : pas d'affichage des dossiers, pas d'intégration dans un cadre tiers, type MIME strict.
+Options -Indexes
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+

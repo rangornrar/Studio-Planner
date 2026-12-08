@@ -2,7 +2,7 @@ export const PHOTO_LAB_SCENES = [
   {
     id: "portrait-loft",
     name: "Portrait en studio daylight",
-    imageSrc: "../docs/photo-lab/portrait-studio-depth-temp.png",
+    imageSrc: "../assets/photo-lab/portrait-studio-depth-temp.png",
     assetStatus: "Image temporaire générée pour le prototype, à remplacer par une photographie finale libre de droits.",
     focusPoint: { x: 0.43, y: 0.43 },
     subjectMask: { x: 0.43, y: 0.47, radiusX: 0.22, radiusY: 0.39 },

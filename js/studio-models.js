@@ -119,6 +119,10 @@
     fabricBeige: material("#c8b9a3", { edges: true }),
     fabricGray: material("#7d838b", { edges: true }),
     sandbag: material("#a3292c"),
+    boxBlack: material("#1c1b1a", { edges: true }),
+    boxWhite: material("#f4f1ea", { edges: true }),
+    windowLight: material("#dcecfa", { emissive: 0.85, doubleSided: true }),
+    lampShade: material("#f2d27a", { emissive: 0.7, doubleSided: true }),
     sandbagStrap: material("#1d1f22"),
     bulb: material("#fff3d6", { emissive: 0.9 }),
     cable: material("#15171a"),
@@ -133,6 +137,10 @@
     trousers: material("#2f3540"),
     jeans: material("#3d5675"),
     shoes: material("#1b1b1d", { spec: 0.3 }),
+    eye: material("#1c1512", { spec: 0.6 }),
+    lips: material("#b8756a"),
+    belt: material("#231c17", { spec: 0.2 }),
+    collar: material("#3f5872"),
     whiteCube: material("#f2f2ef", { edges: true })
   };
 
@@ -440,75 +448,196 @@
     b.ellipsoid([at[0] - 0.005 * s, at[1], 0.03], 0.1 * s, 0.045 * s, 0.045, MAT.shoes, 10, 6);
   }
 
+  // Membre lissé le long d'une ligne brisée : un anneau par point, perpendiculaire au trajet.
+  function limb(b, points, radii, mat, segments, depthRatio) {
+    const n = points.length;
+    const rings = points.map(function (p, i) {
+      const prev = points[Math.max(0, i - 1)];
+      const next = points[Math.min(n - 1, i + 1)];
+      const axis = normalize(sub(next, prev));
+      const r = radii[i];
+      return ring(p, axis, r * (depthRatio || 1), r, segments || 10, 0);
+    });
+    b.loft(rings, mat, { capStart: true, capEnd: true });
+  }
+
+  // Personnage : proportions humaines (tête ≈ 1/7,5 de la taille), corps lissé, visage, mains, chaussures.
+  // Il regarde vers -x ; y est la largeur, z la hauteur. Debout ou assis (opts.seatZ).
   function person(b, height, options) {
     const opts = options || {};
-    const s = height / 1.75;
     const o = opts.offset || [0, 0, 0];
-    const p = function (x, y, z) { return add(o, [x * (opts.depthScale || 1), y, z]); };
+    const p = function (x, y, z) { return add(o, [x, y, z]); };
     const H = height;
+    const child = Boolean(opts.child);
+    const female = Boolean(opts.female);
+    const s = child ? H / 1.3 : H / 1.75;
     const outfit = opts.outfit || {};
     const top = outfit.top || MAT.shirt;
     const legsMat = outfit.legs || MAT.trousers;
     const skin = opts.skin || MAT.skin;
     const hair = opts.hair || MAT.hairDark;
-    const child = Boolean(opts.child);
-    const headR = (child ? 0.1 : 0.095) * (child ? 1.05 : s);
-    const standingHip = H * (child ? 0.5 : 0.52);
-    // Assis : le bassin descend sur l'assise, tout le haut du corps suit.
-    const seatZ = opts.seatZ;
-    const lift = seatZ ? (seatZ + 0.06) - standingHip : 0;
-    const hipZ = standingHip + lift;
-    const shoulderZ = H * 0.815 + lift;
-    const shoulderY = 0.2 * s * (child ? 0.85 : 1);
+    const dress = Boolean(opts.dress);
+    const W = child ? 0.85 : 1; // largeur relative du corps
 
-    // Jambes
+    // Repères verticaux (debout)
+    const headH = child ? H / 5.6 : H / 7.6;
+    const crown = H;
+    const chin = H - headH;
+    const neckBase = chin - 0.075 * s;
+    const shoulderZ0 = neckBase - 0.025 * s;
+    const hipZ0 = H * (child ? 0.5 : 0.52);
+    // Assis : le bassin descend sur l'assise, le haut du corps suit.
+    const seatZ = opts.seatZ;
+    const lift = seatZ ? (seatZ + 0.07) - hipZ0 : 0;
+    const hipZ = hipZ0 + lift;
+    const shoulderZ = shoulderZ0 + lift;
+    const shoulderHalf = (female ? 0.17 : 0.195) * s * W;
+    const hipHalf = (female ? 0.175 : 0.16) * s * W;
+    const legY = hipHalf * 0.5;
+
+    // Jambes (ou jupe + jambes)
     [-1, 1].forEach(function (side) {
-      const y = side * 0.085 * s;
+      const y = side * legY;
+      let pts;
+      let radii;
       if (seatZ) {
-        const thigh = Math.min(0.44 * s, H * 0.25);
-        const knee = p(-thigh, y * 1.1, hipZ + 0.02);
-        const ankleZ = 0.07;
-        const foot = p(-thigh - 0.04, y * 1.15, ankleZ);
-        b.frustum(p(0, y, hipZ), 0.078 * s, knee, 0.056 * s, legsMat, 8, true);
-        b.frustum(knee, 0.052 * s, foot, 0.04 * s, legsMat, 8, true);
-        shoe(b, [foot[0] - 0.05 * s, foot[1], 0], s);
-        return;
+        const thigh = 0.44 * s;
+        pts = [p(0.01, y, hipZ), p(-thigh * 0.5, y * 1.05, hipZ + 0.01), p(-thigh, y * 1.1, hipZ - 0.005), p(-thigh - 0.02, y * 1.12, hipZ * 0.55), p(-thigh - 0.04, y * 1.12, 0.08)];
+        radii = [0.085, 0.072, 0.052, 0.05, 0.034].map(function (r) { return r * s * W; });
+      } else {
+        const knee = H * 0.285;
+        pts = [p(0.005, y, hipZ), p(0, y * 0.98, H * 0.42), p(0.005, y * 0.94, knee), p(0.012, y * 0.92, H * 0.19), p(0.01, y * 0.9, 0.075)];
+        radii = [0.085, 0.072, 0.05, 0.054, 0.034].map(function (r) { return r * s * W; });
       }
-      b.frustum(p(0, y, hipZ), 0.075 * s, p(0.005, y * 0.95, H * 0.27), 0.055 * s, legsMat, 8, true);
-      b.frustum(p(0.005, y * 0.95, H * 0.27), 0.05 * s, p(0.01, y * 0.92, 0.07), 0.04 * s, legsMat, 8, true);
-      shoe(b, p(-0.035 * s, y, 0), s);
+      const covered = dress ? (seatZ ? 3 : 2) : pts.length;
+      limb(b, pts.slice(0, covered + (dress ? 0 : 0)), radii.slice(0, covered), dress ? skin : legsMat, 10);
+      if (dress) limb(b, pts.slice(covered - 1), radii.slice(covered - 1), skin, 10);
+      // Chaussure : semelle allongée vers l'avant
+      const ankle = pts[pts.length - 1];
+      b.ellipsoid([ankle[0] - 0.045 * s, ankle[1], 0.035], 0.115 * s, 0.045 * s * W, 0.038, MAT.shoes, 12, 6);
     });
-    // Buste : bassin -> taille -> poitrine -> epaules
-    const torsoRings = [
-      [hipZ - 0.04 * s, 0.11, 0.165],
-      [H * 0.6 + lift, 0.095, 0.145],
-      [H * 0.7 + lift, 0.11, 0.165],
-      [H * 0.775 + lift, 0.1, 0.19],
-      [shoulderZ, 0.075, 0.175]
-    ].map(function (r) {
-      return ringUV(p(0, 0, r[0]), [1, 0, 0], [0, 1, 0], r[1] * s, r[2] * s, 12);
+
+    // Jupe ou robe : du bassin jusqu'au genou
+    if (dress) {
+      const hem = seatZ ? hipZ - 0.02 : H * 0.33;
+      const skirt = [
+        ringUV(p(0, 0, hipZ + 0.06 * s), [1, 0, 0], [0, 1, 0], 0.1 * s, hipHalf * 1.02, 16),
+        ringUV(p(seatZ ? -0.1 : 0, 0, (hipZ + hem) / 2), [1, 0, 0], [0, 1, 0], (seatZ ? 0.16 : 0.13) * s, hipHalf * 1.12, 16),
+        ringUV(p(seatZ ? -0.25 * s : 0.005, 0, hem), [1, 0, 0], [0, 1, 0], (seatZ ? 0.14 : 0.16) * s, hipHalf * 1.25, 16)
+      ];
+      b.loft(skirt, top, { capEnd: true });
+    }
+
+    // Buste lissé : bassin, taille, poitrine, épaules
+    const torsoSpec = [
+      [hipZ - 0.06 * s, 0.1, hipHalf * 0.92, 0],
+      [hipZ + 0.02 * s, 0.115, hipHalf, 0],
+      [hipZ + 0.12 * s, female ? 0.095 : 0.105, (female ? 0.13 : 0.15) * s * W, 0],
+      [hipZ + 0.24 * s, 0.11, (female ? 0.145 : 0.16) * s * W, -0.005],
+      [shoulderZ - 0.12 * s, female ? 0.13 : 0.125, (female ? 0.155 : 0.175) * s * W, -0.012],
+      [shoulderZ - 0.05 * s, 0.11, shoulderHalf * 0.95, -0.005],
+      [shoulderZ, 0.08, shoulderHalf * 0.82, 0.005],
+      [shoulderZ + 0.025 * s, 0.06, 0.07 * s, 0.01]
+    ];
+    const torsoRings = torsoSpec.map(function (r) {
+      return ringUV(p(r[3] * s, 0, r[0]), [1, 0, 0], [0, 1, 0], r[1] * s * W, r[2], 14);
     });
     b.loft(torsoRings, top, { capStart: true, capEnd: true });
-    // Bras
+    // Bras : épaule, coude, poignet ; main (paume et pouce)
     [-1, 1].forEach(function (side) {
-      const shoulder = p(0, side * shoulderY, shoulderZ - 0.03 * s);
-      // Assis : avant-bras poses vers l'avant, mains sur les cuisses.
-      const elbow = seatZ ? p(-0.04 * s, side * (shoulderY + 0.02 * s), H * 0.62 + lift) : p(-0.02 * s, side * (shoulderY + 0.03 * s), H * 0.62);
-      const wrist = seatZ ? p(-0.3 * s, side * (shoulderY - 0.04 * s), hipZ + 0.12) : p(-0.06 * s, side * (shoulderY + 0.02 * s), H * 0.47);
-      b.sphere(shoulder, 0.055 * s, top, 8, 5);
-      b.frustum(shoulder, 0.047 * s, elbow, 0.04 * s, top, 8, true);
-      b.frustum(elbow, 0.038 * s, wrist, 0.032 * s, opts.shortSleeves ? skin : top, 8, true);
-      b.ellipsoid(add(wrist, [-0.01, 0, -0.06 * s]), 0.025 * s, 0.035 * s, 0.07 * s, skin, 8, 5);
+      const sh = p(0.005 * s, side * (shoulderHalf - 0.02 * s), shoulderZ - 0.035 * s);
+      let elbow;
+      let wrist;
+      if (seatZ) {
+        elbow = p(0.02 * s, side * (shoulderHalf + 0.01 * s), shoulderZ - 0.3 * s);
+        wrist = p(-0.24 * s, side * (shoulderHalf - 0.05 * s), hipZ + 0.1 * s);
+      } else {
+        elbow = p(0.025 * s, side * (shoulderHalf + 0.025 * s), shoulderZ - 0.3 * s);
+        wrist = p(-0.01 * s, side * (shoulderHalf + 0.02 * s), shoulderZ - 0.56 * s);
+      }
+      const mid1 = lerp(sh, elbow, 0.5);
+      const mid2 = lerp(elbow, wrist, 0.45);
+      if (opts.shortSleeves) {
+        limb(b, [sh, lerp(sh, elbow, 0.45)], [0.052 * s * W, 0.047 * s * W], top, 10);
+        limb(b, [lerp(sh, elbow, 0.4), elbow, mid2, wrist], [0.042 * s * W, 0.036 * s * W, 0.036 * s * W, 0.027 * s * W], skin, 10);
+      } else {
+        limb(b, [sh, mid1, elbow, mid2, wrist], [0.05 * s * W, 0.046 * s * W, 0.039 * s * W, 0.04 * s * W, 0.03 * s * W], top, 10);
+      }
+      const dir = normalize(sub(wrist, elbow));
+      const hand = add(wrist, mul(dir, 0.075 * s));
+      b.ellipsoid(hand, 0.03 * s, 0.022 * s * W, 0.075 * s, skin, 10, 6);
+      b.ellipsoid(add(hand, [-0.025 * s, -side * 0.006 * s, 0.02 * s]), 0.012 * s, 0.012 * s, 0.032 * s, skin, 6, 4);
     });
-    // Cou et tete
-    b.cylinder(p(0, 0, shoulderZ - 0.02), p(-0.01, 0, shoulderZ + 0.07 * s), 0.045 * s, skin, 8);
-    // (la tete suit le meme decalage vertical que le buste)
-    const headC = p(-0.01 * s, 0, H - headR * 1.15 + lift);
-    b.ellipsoid(headC, headR * 0.92, headR * 0.8, headR * 1.12, skin, 12, 8);
-    // Cheveux : calotte decalee vers l'arriere (+x)
-    b.ellipsoid(add(headC, [0.025 * s, 0, 0.03 * s]), headR * 0.9, headR * 0.84, headR * 1.05, hair, 12, 8);
-    // Nez : indique la direction du regard
-    b.ellipsoid(add(headC, [-headR * 0.92, 0, -headR * 0.1]), 0.018 * s, 0.014 * s, 0.025 * s, skin, 6, 4);
+
+    // Cou
+    limb(b, [p(0.01 * s, 0, shoulderZ + 0.012 * s), p(0.005 * s, 0, neckBase + lift + 0.03 * s), p(-0.005 * s, 0, chin + lift + 0.02 * s)], [0.055 * s, 0.05 * s, 0.047 * s], skin, 12);
+
+    // Tête : un seul volume (crâne, mâchoire), « peint » face par face : cheveux, yeux, sourcils, lèvres.
+    const hs = headH / 0.23; // échelle de la tête (0,23 m de haut pour un adulte)
+    const headC = p(-0.008 * s, 0, chin + headH * 0.5 + lift);
+    head(b, headC, hs, { skin: skin, hair: hair, longHair: Boolean(opts.longHair), female: female });
+  }
+
+  function head(b, center, hs, opts) {
+    const seg = 24;
+    const st = 16;
+    const rx = 0.1 * hs;
+    const ry = (opts.female ? 0.074 : 0.078) * hs;
+    const rz = 0.115 * hs;
+    const grid = [];
+    for (let i = 0; i <= st; i += 1) {
+      const phi = -Math.PI / 2 + (i / st) * Math.PI;
+      const zn = Math.sin(phi);
+      const c = Math.cos(phi);
+      const row = [];
+      for (let j = 0; j < seg; j += 1) {
+        const t = (j / seg) * Math.PI * 2;
+        let x = Math.cos(t) * c;
+        let y = Math.sin(t) * c;
+        // Bas du visage plus étroit (mâchoire), nuque rentrée, menton un peu en avant.
+        if (zn < -0.1) {
+          const k = -zn - 0.1;
+          y *= 1 - 0.32 * k;
+          if (x > 0) x *= 1 - 0.45 * k;
+          else x *= 1 - 0.08 * k;
+        }
+        if (zn > 0.2 && x > 0) x *= 1.06; // arrière du crâne
+        row.push(add(center, [x * rx, y * ry, zn * rz]));
+      }
+      grid.push(row);
+    }
+    function materialAt(point) {
+      const xn = (point[0] - center[0]) / rx;
+      const yn = (point[1] - center[1]) / ry;
+      const zn = (point[2] - center[2]) / rz;
+      const front = xn < -0.55;
+      if (zn > 0.05 - 0.42 * xn) return opts.hair;
+      if (opts.longHair && xn > 0.15 && zn > -0.75) return opts.hair;
+      if (front && Math.abs(Math.abs(yn) - 0.38) < 0.12 && zn > -0.16 && zn < 0.02) return MAT.eye;
+      if (xn < -0.7 && Math.abs(yn) < 0.26 && zn > -0.66 && zn < -0.52) return MAT.lips;
+      return opts.skin;
+    }
+    for (let i = 0; i < st; i += 1) {
+      for (let j = 0; j < seg; j += 1) {
+        const k = (j + 1) % seg;
+        const quad = i === 0
+          ? [grid[0][j], grid[1][k], grid[1][j]]
+          : i === st - 1
+            ? [grid[i][j], grid[i][k], grid[i + 1][j]]
+            : [grid[i][j], grid[i][k], grid[i + 1][k], grid[i + 1][j]];
+        b.face(quad, materialAt(centroid(quad)), center);
+      }
+    }
+    // Nez et oreilles
+    b.ellipsoid(add(center, [-rx * 0.98, 0, -0.26 * rz]), 0.022 * hs, 0.014 * hs, 0.03 * hs, opts.skin, 8, 5);
+    if (!opts.longHair) {
+      [-1, 1].forEach(function (side) {
+        b.ellipsoid(add(center, [0.01 * hs, side * ry * 0.97, -0.08 * rz]), 0.022 * hs, 0.012 * hs, 0.032 * hs, opts.skin, 8, 5);
+      });
+    } else {
+      // Cheveux longs : ils tombent dans le dos jusqu'aux épaules.
+      b.ellipsoid(add(center, [0.055 * hs, 0, -0.14 * hs]), 0.055 * hs, 0.085 * hs, 0.13 * hs, opts.hair, 14, 8);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -520,7 +649,7 @@
     const seatZ = spec.seatZ;
     if (spec.id === "subject-couple") {
       person(b, 1.78, { offset: [0.02, -0.21, 0], seatZ: seatZ, outfit: { top: MAT.shirt, legs: MAT.trousers } });
-      person(b, 1.66, { offset: [-0.02, 0.21, 0], seatZ: seatZ, outfit: { top: MAT.dress, legs: MAT.dress }, hair: MAT.hairBlond, shortSleeves: true });
+      person(b, 1.66, { offset: [-0.02, 0.21, 0], seatZ: seatZ, female: true, dress: true, longHair: true, outfit: { top: MAT.dress, legs: MAT.dress }, hair: MAT.hairBlond, shortSleeves: true });
       return;
     }
     if (spec.id === "subject-child") {
@@ -604,7 +733,7 @@
   };
 
   BUILDERS.tube = function (b, spec) {
-    const len = spec.id === "tube-240" ? 2.4 : spec.id === "tube-120" ? 1.2 : 0.6;
+    const len = spec.id === "tube-240" ? 2.4 : spec.id === "tube-120" ? 1.2 : spec.id === "tube-30" ? 0.3 : 0.6;
     const top = spec.height;
     const bottom = Math.max(0.1, top - len);
     const standTop = bottom + len * 0.5;
@@ -616,9 +745,10 @@
   };
 
   BUILDERS["led-panel"] = function (b, spec) {
-    const tall = spec.id === "led-panel-1x2";
-    const w = 0.33;
-    const h = tall ? 0.63 : 0.33;
+    const sizes = { "led-panel-1x2": [0.33, 0.63], "led-panel-mini": [0.15, 0.1], "led-panel-mat60x120": [0.6, 1.2], "led-panel-kino4x120": [0.6, 1.2] };
+    const dims = sizes[spec.id] || [0.33, 0.33];
+    const w = dims[0];
+    const h = dims[1];
     const cz = spec.height - h / 2 - 0.04;
     lightStand(b, cz - h / 2 - 0.05, 0.4);
     // Etrier
@@ -628,6 +758,12 @@
     b.block(-0.03, -w / 2, cz - h / 2, 0.03, w / 2, cz + h / 2, MAT.darkGray);
     b.face(rectRing([0.032, 0, cz], [0, 1, 0], [0, 0, 1], w / 2 - 0.02, h / 2 - 0.02), MAT.diffuser);
     b.block(-0.06, -0.06, cz - 0.06, -0.03, 0.06, cz + 0.06, MAT.blackMetal);  // boitier arriere
+    if (spec.id === "led-panel-kino4x120") {
+      // Banc de tubes : séparations entre les quatre tubes verticaux.
+      [-0.5, 0, 0.5].forEach(function (k) {
+        b.block(0.032, k * w / 2 - 0.012, cz - h / 2 + 0.02, 0.04, k * w / 2 + 0.012, cz + h / 2 - 0.02, MAT.blackMetal);
+      });
+    }
   };
 
   BUILDERS.umbrella = function (b, spec) {
@@ -700,42 +836,75 @@
     b.block(-0.02, -0.05, cz - 0.05, 0.02, 0.05, cz + 0.05, MAT.grip);       // support telephone
   };
 
+  const GEL_COLORS = { "flash-gel-orange": "#ff9a3c", "flash-gel-blue": "#5a96ff", "flash-gel-red": "#f03c46", "flash-gel-teal": "#28c8c8" };
+
   BUILDERS["spot-head"] = function (b, spec) {
     const id = spec.id;
     const top = spec.height;
     const fresnel = id.indexOf("fresnel-") === 0;
     const hmi = id.indexOf("hmi-") === 0;
+    const tungsten = id.indexOf("tungsten-") === 0;
     const cob = id.indexOf("cob-") === 0;
-    const big = id === "fresnel-650" || id === "flash-head-pro" || id === "cob-led-600" || hmi;
-    const r = (fresnel ? (big ? 0.15 : 0.11) : hmi ? 0.17 : big ? 0.085 : 0.07);
-    const len = fresnel ? (big ? 0.36 : 0.26) : hmi ? 0.42 : cob ? (big ? 0.34 : 0.28) : (big ? 0.3 : 0.24);
+    const background = id === "flash-background";
+    const big = id === "fresnel-650" || id === "flash-head-pro" || id === "cob-led-600" || id === "cob-led-1200" || hmi;
+    const r = (fresnel ? (big ? 0.15 : 0.11) : hmi ? 0.17 : tungsten ? 0.1 : id === "cob-led-1200" ? 0.1 : id === "cob-led-100" ? 0.055 : big ? 0.085 : 0.07);
+    const len = fresnel ? (big ? 0.36 : 0.26) : hmi ? 0.42 : tungsten ? 0.2 : cob ? (big ? 0.34 : 0.28) : (big ? 0.3 : 0.24);
     const cz = top - r - 0.06;
-    lightStand(b, cz - r - 0.06, big ? 0.48 : 0.4, { wheels: hmi });
+    lightStand(b, cz - r - 0.06, background ? 0.3 : big ? 0.48 : 0.4, { wheels: hmi });
     // Lyre
     b.rod([0, -r - 0.03, cz], [0, -r - 0.03, cz - r - 0.06], 0.012, MAT.blackMetal);
     b.rod([0, r + 0.03, cz], [0, r + 0.03, cz - r - 0.06], 0.012, MAT.blackMetal);
     b.rod([0, -r - 0.03, cz - r - 0.06], [0, r + 0.03, cz - r - 0.06], 0.012, MAT.blackMetal);
     const back = [-len * 0.5, 0, cz];
     const front = [len * 0.5, 0, cz];
-    if (fresnel || hmi) {
-      b.block(back[0], -r, cz - r, front[0], r, cz + r, MAT.blackMetal);
-      b.disc(add(front, [0.004, 0, 0]), [1, 0, 0], r * 0.8, material("#f6e7c6", { emissive: 0.7 }), 18);
-      // Volets coupe-flux
+    function barnDoors(at, radius) {
       [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(function (d) {
-        const hinge = add(front, [0, d[0] * r, d[1] * r]);
-        const tip = add(hinge, [r * 0.8, d[0] * r * 0.45, d[1] * r * 0.45]);
+        const hinge = add(at, [0, d[0] * radius, d[1] * radius]);
+        const tip = add(hinge, [radius * 0.8, d[0] * radius * 0.45, d[1] * radius * 0.45]);
         const across = d[0] ? [0, 0, 1] : [0, 1, 0];
-        b.face([add(hinge, mul(across, -r)), add(hinge, mul(across, r)), add(tip, mul(across, r * 1.2)), add(tip, mul(across, -r * 1.2))], MAT.blackBoard);
+        b.face([add(hinge, mul(across, -radius)), add(hinge, mul(across, radius)), add(tip, mul(across, radius * 1.2)), add(tip, mul(across, -radius * 1.2))], MAT.blackBoard);
       });
+    }
+    if (fresnel || hmi || tungsten) {
+      b.block(back[0], -r, cz - r, front[0], r, cz + r, MAT.blackMetal);
+      b.disc(add(front, [0.004, 0, 0]), [1, 0, 0], r * 0.8, material(tungsten ? "#ffd59a" : "#f6e7c6", { emissive: 0.7 }), 18);
+      barnDoors(front, r);
       if (hmi) b.block(-0.3, 0.35, 0, 0.1, 0.6, 0.22, MAT.darkGray); // ballast au sol
       return;
     }
-    // Flash ou COB : corps + reflecteur standard
+    // Flash ou COB : corps + modeleur
     b.cylinder(back, front, r, cob ? MAT.blackMetal : MAT.plasticWhite, 16);
-    b.frustum(front, r * 0.9, add(front, [0.12, 0, 0]), r * 1.7, MAT.chrome, 16, false);
-    b.disc(add(front, [0.005, 0, 0]), [1, 0, 0], r * 0.75, MAT.bulb, 16);
     b.rod(add(back, [0.04, 0, r]), add(back, [0.18, 0, r + 0.04]), 0.008, MAT.grip); // poignee
     if (cob) b.block(-0.1, -0.08, 0.05, 0.12, 0.08, 0.16, MAT.darkGray);          // alimentation
+    if (id === "flash-snoot") {
+      b.frustum(front, r * 0.95, add(front, [0.24, 0, 0]), r * 0.45, MAT.blackMetal, 16, false);
+      b.disc(add(front, [0.242, 0, 0]), [1, 0, 0], r * 0.4, MAT.bulb, 12);
+      return;
+    }
+    const mouthRadius = background ? r * 2.4 : r * 1.7;
+    const mouth = add(front, [background ? 0.09 : 0.12, 0, 0]);
+    b.frustum(front, r * 0.9, mouth, mouthRadius, MAT.chrome, 16, false);
+    if (id.indexOf("flash-grid-") === 0) {
+      b.disc(add(mouth, [0.003, 0, 0]), [1, 0, 0], mouthRadius * 0.98, MAT.blackMetal, 16);
+      b.disc(add(mouth, [0.006, 0, 0]), [1, 0, 0], mouthRadius * 0.35, MAT.bulb, 12);
+      return;
+    }
+    if (GEL_COLORS[id]) {
+      b.disc(add(mouth, [0.003, 0, 0]), [1, 0, 0], mouthRadius * 0.97, material(GEL_COLORS[id], { emissive: 0.85, doubleSided: true }), 16);
+      return;
+    }
+    b.disc(add(front, [0.005, 0, 0]), [1, 0, 0], r * 0.75, MAT.bulb, 16);
+    if (id === "flash-barndoors") barnDoors(mouth, mouthRadius);
+  };
+
+  BUILDERS.speedlight = function (b, spec) {
+    // Flash cobra sur rotule, au sommet d'un pied léger.
+    const z = spec.height - 0.12;
+    lightStand(b, z - 0.06, 0.36);
+    b.block(-0.02, -0.02, z - 0.06, 0.02, 0.02, z, MAT.blackMetal);              // rotule
+    b.block(-0.035, -0.03, z, 0.035, 0.03, z + 0.1, MAT.darkGray);                // corps
+    b.block(-0.02, -0.04, z + 0.1, 0.06, 0.04, z + 0.15, MAT.darkGray);           // tête
+    b.face(rectRing([0.061, 0, z + 0.125], [0, 1, 0], [0, 0, 1], 0.035, 0.02), MAT.bulb);
   };
 
   BUILDERS["spot-projector"] = function (b, spec) {
@@ -1050,6 +1219,52 @@
     }
   };
 
+
+  // ---------------------------------------------------------------------------
+  // Objets du quotidien (partagés avec l'appli Android : mêmes identifiants obj-*)
+  // ---------------------------------------------------------------------------
+  BUILDERS["object-box"] = function (b, spec) {
+    const mat = spec.id === "obj-box-white" ? MAT.boxWhite : MAT.boxBlack;
+    const w = spec.width || 0.6;
+    const d = spec.depth || 0.6;
+    b.block(-w / 2, -d / 2, 0, w / 2, d / 2, spec.height || 0.6, mat);
+  };
+
+  BUILDERS["product-table"] = function (b, spec) {
+    // Table de prise de vue : plateau, pieds, et fond blanc qui remonte à l'arrière (côté -x).
+    const w = spec.width || 0.7;
+    const d = spec.depth || 1.2;
+    const z = spec.height || 0.9;
+    b.block(-w / 2, -d / 2, z - 0.03, w / 2, d / 2, z, MAT.woodLight);
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
+      b.block(c[0] * (w / 2 - 0.05) - 0.02, c[1] * (d / 2 - 0.05) - 0.02, 0, c[0] * (w / 2 - 0.05) + 0.02, c[1] * (d / 2 - 0.05) + 0.02, z - 0.03, MAT.steel);
+    });
+    b.block(-w / 2 + 0.02, -d / 2 + 0.03, z, w / 2 - 0.02, d / 2 - 0.03, z + 0.004, MAT.whiteBoard);
+    b.block(-w / 2, -d / 2 + 0.03, z, -w / 2 + 0.01, d / 2 - 0.03, z + 0.6, MAT.whiteBoard);
+  };
+
+  BUILDERS.window = function (b, spec) {
+    // Fenêtre : un pan lumineux encadré, orienté vers +x (vers l'intérieur de la pièce).
+    framedPanel(b, { width: spec.depth || 1.2, height: 1.3, baseZ: 0.9, mat: MAT.windowLight, frameMat: MAT.plasticWhite, thickness: 0.01, frameRadius: 0.03 });
+  };
+
+  BUILDERS["leaning-board"] = function (b, spec) {
+    // Plaque blanche ou carton noir posé au sol, légèrement incliné.
+    const mat = spec.id === "obj-card-black" ? MAT.blackBoard : MAT.whiteBoard;
+    const w = spec.depth || 1.0;
+    const h = spec.id === "obj-card-black" ? 0.5 : 1.0;
+    const start = b.faces.length;
+    framedPanel(b, { width: w, height: h, baseZ: spec.id === "obj-card-black" ? 0.6 : 0, mat: mat, frame: false, thickness: 0.02 });
+    b.rotateSince(start, [0, 0, 0], [0, 1, 0], -0.12);
+  };
+
+  BUILDERS["desk-lamp"] = function (b) {
+    b.cylinder([0, 0, 0], [0, 0, 0.02], 0.08, MAT.blackMetal, 16);
+    b.rod([0, 0, 0.02], [0.05, 0, 0.35], 0.008, MAT.blackMetal);
+    b.rod([0.05, 0, 0.35], [0.14, 0, 0.42], 0.008, MAT.blackMetal);
+    b.cylinder([0.12, 0, 0.42], [0.2, 0, 0.38], 0.07, MAT.lampShade, 16);
+  };
+
   function tableTop(b, w, d, z, mat, legMat, round) {
     if (round) {
       b.cylinder([0, 0, z - 0.03], [0, 0, z], w / 2, mat, 24);
@@ -1250,13 +1465,24 @@
     return out;
   }
 
-  function shadeColor(mat, normal, view, dim, z) {
+  function shadeColor(mat, normal, view, dim, z, point) {
     const rgb = hexToRgb(mat.color);
     const light = view.light;
     const diffuse = Math.max(0, dot(normal, light));
     // Ambiance hemispherique : le haut des volumes recoit le ciel du studio,
     // le dessous reste dans la penombre. Donne du relief meme cote ombre.
     const hemi = 0.84 + 0.16 * normal[2];
+    if (view.lightField && point) {
+      // Aperçu de l'éclairage : pièce dans la pénombre, chaque face reçoit la lumière des sources du plan.
+      const received = view.lightField(point, normal);
+      const base = view.roomLight * hemi;
+      const glow = mat.emissive ? 1.1 * mat.emissive : 0;
+      const channel = function (c, i) {
+        const k = (base + received[i]) * (1 - (mat.emissive || 0)) + glow;
+        return Math.min(255, Math.round(c * k));
+      };
+      return { r: channel(rgb[0], 0), g: channel(rgb[1], 1), b: channel(rgb[2], 2) };
+    }
     let k = view.ambient * hemi + view.diffuse * diffuse;
     let spec = 0;
     if (mat.spec) {
@@ -1415,7 +1641,8 @@
 
   function render(ctx, instances, view) {
     const faces = worldFaces(instances);
-    drawShadows(ctx, faces, view);
+    // Avec l'aperçu de l'éclairage, les ombres viennent des sources du plan, pas d'un soleil fixe.
+    if (!view.lightField) drawShadows(ctx, faces, view);
     const V = view.viewDir;
     const visible = [];
     faces.forEach(function (f) {
@@ -1459,12 +1686,12 @@
     visible.forEach(function (entry, index) {
       const f = entry.face;
       const pts = projected[index];
-      const col = shadeColor(f.mat, entry.normal, view, f.dim, f.center[2]);
+      const col = shadeColor(f.mat, entry.normal, view, f.dim, f.center[2], f.center);
       const alpha = f.mat.alpha;
       let style = `rgba(${col.r},${col.g},${col.b},${alpha})`;
       let smooth = false;
       if (f.vnormals && alpha >= 1 && !entry.flip) {
-        const colors = f.vnormals.map(function (vn, i) { return shadeColor(f.mat, vn, view, f.dim, f.points[i][2]); });
+        const colors = f.vnormals.map(function (vn, i) { return shadeColor(f.mat, vn, view, f.dim, f.points[i][2], f.points[i]); });
         const grad = smoothFill(ctx, pts, colors);
         if (grad) style = grad;
         smooth = true;

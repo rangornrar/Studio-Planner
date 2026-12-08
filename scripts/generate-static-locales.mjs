@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
+import { LEGAL_LINKS, LEGAL_PAGES } from "./legal-copy.mjs";
 
 const ROOT = process.cwd();
 const DOMAIN = "https://lumierestudio.archi-it.fr";
@@ -12,8 +13,14 @@ const PUBLIC_PAGE_LINKS = {
   faq: "faq.html",
   portraitSchema: "schema-eclairage-portrait.html",
   boudoirPlan: "plan-studio-boudoir.html",
-  interviewLighting: "lighting-diagram-interview.html"
+  interviewLighting: "lighting-diagram-interview.html",
+  legal: "mentions-legales.html",
+  privacy: "confidentialite.html"
 };
+// Pages légales : en pied de toutes les pages (scripts/legal-copy.mjs).
+const LEGAL_FOOTER_KEYS = ["legal", "privacy"];
+// Date des fichiers dans le plan du site : celle de la génération.
+const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
 const PRIMARY_NAV_KEYS = ["home", "app", "guide", "presets", "faq"];
 
@@ -324,8 +331,9 @@ function renderNav(copy, page, languageId, currentKey) {
 }
 
 function renderFooterLinks(copy, page, languageId) {
-  return page.footerItems.map(function (key) {
-    return `<a href="${localizedHref(languageId, key, relativePrefix(languageId))}">${escapeHtml(copy.common.links[key])}</a>`;
+  return page.footerItems.concat(LEGAL_FOOTER_KEYS).map(function (key) {
+    const label = LEGAL_LINKS[languageId][key] || copy.common.links[key];
+    return `<a href="${localizedHref(languageId, key, relativePrefix(languageId))}">${escapeHtml(label)}</a>`;
   }).join("");
 }
 
@@ -621,6 +629,11 @@ function renderIndexMain(page, languageId) {
         <div class="feature-row is-reversed feature-row-mobile" id="featureMobileContent" data-reveal>${html("featureMobileContent")}</div>
       </div>
     </section>
+    <section class="section landing-android" id="android">
+      <div class="site-shell">
+        <div class="feature-row feature-row-android" id="androidAppContent" data-reveal>${html("androidAppContent")}</div>
+      </div>
+    </section>
     <section class="section">
       <div class="site-shell" data-reveal>
         <div class="section-head" id="presetsHeadContent">${html("presetsHeadContent")}</div>
@@ -856,7 +869,49 @@ function renderSeoMain(page, languageId) {
   </main>`;
 }
 
+function renderLegalMain(config) {
+  const legal = config.legal;
+  const articles = legal.sections.map(function ([heading, body]) {
+    return `<article class="article-card"><h2>${escapeHtml(heading)}</h2>${body}</article>`;
+  }).join("");
+  return `<main>
+    <section class="hero">
+      <div class="site-shell article-card" id="heroCardContent"><p class="eyebrow">${escapeHtml(legal.eyebrow)}</p><h1>${escapeHtml(legal.h1)}</h1><p>${escapeHtml(legal.intro)}</p></div>
+    </section>
+    <section class="section">
+      <div class="site-shell article-grid">${articles}</div>
+    </section>
+  </main>`;
+}
+
+function legalPageConfigs(copy, languageId) {
+  const faq = copy.pages.faq;
+  const home = copy.pages.index;
+  return ["legal", "privacy"].map(function (key) {
+    const legal = LEGAL_PAGES[languageId][key];
+    return {
+      pageId: key,
+      file: PUBLIC_PAGE_LINKS[key],
+      kind: "legal",
+      image: "assets/og/lite-studio.jpg",
+      ogType: "website",
+      priority: "0.3",
+      legal: legal,
+      page: {
+        meta: { title: legal.title, description: legal.description },
+        topCopy: home.topCopy,
+        brandTagline: home.brandTagline,
+        navItems: faq.navItems,
+        footerItems: faq.footerItems,
+        footerCopy: home.footerCopy,
+        sections: {}
+      }
+    };
+  });
+}
+
 function renderMain(page, config, languageId) {
+  if (config.kind === "legal") return renderLegalMain(config);
   if (config.kind === "preset") return renderPresetPageMain(config.entry, languageId);
   if (config.kind === "index") return renderIndexMain(page, languageId);
   if (config.kind === "guide") return renderGuideMain(page, languageId);
@@ -918,6 +973,10 @@ async function writeLocalizedPages(copy) {
       await fs.writeFile(targetPath, html, "utf8");
     }
 
+    for (const config of legalPageConfigs(copy[languageId], languageId)) {
+      await fs.writeFile(path.join(outputDir, config.file), renderPage(copy[languageId], config, languageId), "utf8");
+    }
+
     const entries = presetPageEntries(languageId);
     if (entries.length) {
       await fs.mkdir(path.join(outputDir, "presets"), { recursive: true });
@@ -943,7 +1002,7 @@ function renderSitemap() {
     for (const languageId of Object.keys(LANGUAGES)) {
       lines.push("  <url>");
       lines.push(`    <loc>${absoluteUrl(languageId, config.file)}</loc>`);
-      lines.push("    <lastmod>2026-11-25</lastmod>");
+      lines.push(`    <lastmod>${BUILD_DATE}</lastmod>`);
       lines.push("    <changefreq>weekly</changefreq>");
       lines.push(`    <priority>${config.priority}</priority>`);
       for (const alternateLanguage of Object.keys(LANGUAGES)) {
@@ -954,12 +1013,23 @@ function renderSitemap() {
     }
   }
 
+  ["legal", "privacy"].forEach(function (key) {
+    for (const languageId of Object.keys(LANGUAGES)) {
+      lines.push("  <url>");
+      lines.push(`    <loc>${absoluteUrl(languageId, PUBLIC_PAGE_LINKS[key])}</loc>`);
+      lines.push(`    <lastmod>${BUILD_DATE}</lastmod>`);
+      lines.push("    <changefreq>yearly</changefreq>");
+      lines.push("    <priority>0.3</priority>");
+      lines.push("  </url>");
+    }
+  });
+
   presetPageEntries("fr").forEach(function (entry) {
     const file = `presets/${entry.preset.id}.html`;
     for (const languageId of Object.keys(LANGUAGES)) {
       lines.push("  <url>");
       lines.push(`    <loc>${absoluteUrl(languageId, file)}</loc>`);
-      lines.push("    <lastmod>2026-11-25</lastmod>");
+      lines.push(`    <lastmod>${BUILD_DATE}</lastmod>`);
       lines.push("    <changefreq>monthly</changefreq>");
       lines.push("    <priority>0.6</priority>");
       for (const alternateLanguage of Object.keys(LANGUAGES)) {
@@ -972,7 +1042,7 @@ function renderSitemap() {
 
   lines.push("  <url>");
   lines.push(`    <loc>${DOMAIN}/app.html</loc>`);
-  lines.push("    <lastmod>2026-11-25</lastmod>");
+  lines.push(`    <lastmod>${BUILD_DATE}</lastmod>`);
   lines.push("    <changefreq>weekly</changefreq>");
   lines.push("    <priority>0.9</priority>");
   lines.push("  </url>");

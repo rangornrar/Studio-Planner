@@ -4,91 +4,53 @@ Idiomas: [Français](README.md) · [English](README.en.md) · [Español](README.
 
 # LITE Studio
 
-LITE Studio es una aplicacion web autonoma para planificar un set fotografico en escritorio y movil.
+LITE Studio prepara un esquema de iluminación de estudio de foto o vídeo en el navegador, en ordenador y en el móvil: equipo a tamaño real, distancias, render de la luz sobre un rostro, vista previa de la iluminación del plató, presets y hoja de plató. Gratis, sin cuenta, sin publicidad, sin recogida de datos.
 
-Te ayuda a construir un esquema rapidamente, medir las distancias utiles del plato, acercar el plano, guardar presets personalizados y exportar el set en PNG o PDF.
+En línea: [lumierestudio.archi-it.fr](https://lumierestudio.archi-it.fr/es/) · App Android: [LITE-Studio-Android](https://github.com/rangornrar/LITE-Studio-Android)
 
-## Capturas de pantalla
+## Capturas
 
-### Vista principal - preset de retrato
+![LITE Studio](docs/screenshots/studio-portrait.png)
 
-![Vista principal preset retrato](docs/screenshots/studio-portrait.png)
+![LITE Studio](docs/screenshots/studio-boudoir.png)
 
-### Preset boudoir
+![LITE Studio](docs/screenshots/studio-video.png)
 
-![Preset boudoir](docs/screenshots/studio-boudoir.png)
+## Funciones
 
-### Preset de entrevista en video
+**Plano y equipo**
+- Vista superior con zoom (rueda, pellizco) y vista 3D isométrica; elementos dibujados en 3D a tamaño real.
+- Biblioteca con nombres visibles: ventanas, octas, strips, parabólicos, beauty dish, ring light, flashes de zapata, accesorios de flash (snoots, nidos de abeja, viseras, geles), luz continua (COB, tungsteno, paneles y tubos LED), reflectores, banderas, fondos, mobiliario y objetos cotidianos.
+- Medidas automáticas y manuales; altura, orientación, potencia y lectura estimada a ISO 100.
+- 54 presets (clásicos, retrato, belleza, boudoir, moda, producto, vídeo, bajo presupuesto), presets propios, deshacer / rehacer.
 
-![Preset de entrevista en video](docs/screenshots/studio-video.png)
+**Ver la luz**
+- **Render sobre el sujeto**: un rostro (o un bodegón) iluminado por las luces del plano, visto desde la cámara. Las fuentes grandes iluminan a su tamaño real con sombras suaves, reflejos de las ventanas, luz rebotada por suelo, fondo y paredes, fondo de papel curvo. Yeso o seis tonos de piel, comparación de tres tonos lado a lado, exposición medida como un fotómetro con corrección de ±2 EV.
+- **Vista previa de iluminación** del plano y de la vista 3D: la sala en penumbra, la luz que reciben el suelo y el fondo, el haz de cada fuente, colores que se mezclan sin saturar.
+- **Curvas EV**: líneas de igual luz cada 1 EV, como un fotómetro a la altura de la cara apuntando a la cámara, y la diferencia del fondo en EV.
 
-## Funcionalidades
+**Compartir y preparar**
+- Mis platós (varios guardados en el navegador), enlace que contiene todo el plató, archivo de proyecto `.json`.
+- Hoja de plató A4 (vista superior, vista 3D, equipo, notas), exportación PNG / PDF, impresión, lista de equipo.
+- Una página pública por preset, Laboratorio fotográfico (ISO, apertura, focal), app instalable, cinco idiomas: francés, inglés, español, alemán y árabe.
 
-- Interfaz responsive pensada para movil y desktop.
-- Vista superior con zoom, rueda del raton en desktop, pinch-to-zoom en movil y vista isometrica ampliable.
-- Elementos dibujados en 3D a sus dimensiones reales, idénticos en la biblioteca, la vista de plano y la vista iso.
-- Laboratorio fotográfico: simula el efecto del ISO, la apertura y la focal sobre una foto (ruido, exposición, profundidad de campo, encuadre).
-- Biblioteca de elementos con busqueda por tipo, tamano o familia.
-- Medidas automaticas entre sujeto, camara, fondo y fuentes de luz, ademas de un modo de medicion manual.
-- Ajustes de elemento e informacion util como altura, orientacion, potencia de luz y f-stop estimado a ISO 100.
-- Presets integrados y presets personalizados guardados en el navegador.
-- Exportacion PNG, exportacion PDF e impresion directa del plano principal.
-- Interfaz multilingue: frances, ingles, espanol, aleman y arabe.
+## Inicio rápido
 
-## Inicio rapido
-
-No se requiere instalacion.
-
-El Laboratorio fotográfico usa módulos JavaScript, que los navegadores no cargan desde un archivo abierto con doble clic. Para usarlo en local, ejecute `npm run serve` (Node.js 18 o superior) y abra http://127.0.0.1:4177/app.html.
-
-1. Abre [app.html](app.html) en un navegador moderno para iniciar la aplicacion, o [index.html](index.html) para la landing publica.
-2. Agrega elementos desde la biblioteca.
-3. Muevelos en el plano y giralos con el asa naranja.
-4. Usa la rueda del raton en desktop o el gesto de pinza en movil para acercar la vista superior.
-5. Activa `Medir` para mostrar distancias alrededor del sujeto o trazar una medicion manual.
-6. Usa el menu `Presets` para cargar un preset o guardar tu propia configuracion.
-7. Usa el menu `Archivo` para copiar la imagen, exportar en PNG o PDF, o imprimir el plano.
-
-## Estructura del proyecto
-
-- `index.html`: landing page publica.
-- `app.html`: aplicacion de plan de estudio fotografico.
-- `css/simple-studio.css`: diseno, responsive, maquetacion y estilos de impresion.
-- `css/site.css`: estilos de la landing y de las paginas editoriales.
-- `js/simple-studio.js`: logica del estudio, renderizado canvas, idiomas, presets, medidas e interacciones.
-- `js/studio-locales.js`: constantes de localización de la aplicación.
-- `js/studio-models.js`: modelos 3D de los elementos (dimensiones reales) y su renderizado en miniatura, plano e iso.
-- `js/photo-lab-*.mjs` y `css/photo-lab.css`: Laboratorio fotográfico (datos ópticos, cálculos, escena, interfaz).
-- `js/site-nav.js`: menú de navegación móvil de las páginas públicas.
-- `scripts/generate-static-locales.mjs`: genera las páginas públicas traducidas (`npm run build:locales`).
-- `scripts/serve-static.mjs`: pequeño servidor local (`npm run serve`).
-- `tests/`: pruebas unitarias (`npm test`) y control visual automático (`npm run test:visual`).
-- `js/site-i18n.js` y `js/site-copy-*.js`: contenido y localizacion de las paginas publicas.
-- `guide.html`, `presets.html`, `faq.html`: paginas de apoyo y explicacion.
-- `schema-eclairage-portrait.html`, `plan-studio-boudoir.html`, `lighting-diagram-interview.html`: paginas SEO conectadas con la aplicacion.
-- `docs/screenshots/`: capturas usadas en el README y en las vistas previas.
-
-## Parametros de URL utiles
-
-Se pueden usar parametros simples para abrir directamente un idioma o un preset:
-
-- `?lang=fr`
-- `?lang=en`
-- `?lang=es`
-- `?lang=de`
-- `?lang=ar`
-- `?preset=portrait-soft-45`
-- `?preset=boudoir-parabolic`
-- `?preset=interview-led`
-
-Ejemplo:
-
-```text
-index.html?preset=portrait-soft-45&lang=es
+```bash
+npm install
+npm run serve        # http://127.0.0.1:4177/app.html?lang=es
 ```
+
+El plano también se abre con doble clic en `app.html`, pero la vista Render y el Laboratorio fotográfico son módulos JavaScript que los navegadores no cargan desde un archivo local: use `npm run serve` (Node.js 18 o superior).
+
+## Desarrollo, publicación y sincronización con Android
+
+La estructura del proyecto, los comandos, la publicación y la sincronización con Android se describen en el [README en francés](README.md) y en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Privacidad y licencias
+
+No se recoge ningún dato: todo se queda en el navegador ([privacidad](es/confidentialite.html)). Editor, alojamiento y licencias: [aviso legal](es/mentions-legales.html). Código bajo licencia MIT ([LICENSE](LICENSE)); three.js (MIT); cabeza 3D de MakeHuman (CC0); tipografías Inter y Bricolage Grotesque (OFL).
 
 ## Apoyo
 
-Si esta herramienta te ayuda, puedes apoyar su evolucion aqui:
-
-[Ko-fi](https://ko-fi.com/D1D21VSKW5)
+Si esta herramienta le resulta útil, puede apoyarla en [Ko-fi](https://ko-fi.com/D1D21VSKW5).
